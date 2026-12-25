@@ -60,4 +60,4 @@ Extract a newer zip over the old one, drag the newer app over the old one, or in
 
 ## Licenses
 
-The port's own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licences, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.
+The port's own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licenses, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.
