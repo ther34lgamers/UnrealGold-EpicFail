@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Unreal Gold
+Comment=Unreal Gold on OldUnreal's 227 engine, with the Gamepad and Materials mods
+# %k is this file's own path: the launcher next to it is started, wherever the folder was extracted
+Exec=sh -c "exec \\"\\$(dirname \\"\\$1\\")/UnrealGold.sh\\"" sh %k
+Icon=applications-games
+Terminal=false
+Categories=Game;ActionGame;
