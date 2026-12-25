@@ -32,9 +32,9 @@ The disk image's `README.txt` has the details; `open -a "Unreal Gold" --args --c
 
 ### Android
 
-Copy your Unreal Gold's System, Maps, Textures, Sounds and Music folders (and SystemLocalized and Help if you have them) to the device, by default to /sdcard/UnrealGold.
-Install UnrealGold-v0.1.19-android-arm64-x86_64.apk (over 0.1.0 to 0.1.18: settings and saved games are kept).
-Start Unreal Gold. The setup screen asks for the data folder (Choose folder... opens a browser) and for "All files access", checks the files, and starts the game with Play.
+1. Copy your Unreal Gold's System, Maps, Textures, Sounds and Music folders (and SystemLocalized and Help if you have them) to the device, by default to /sdcard/UnrealGold.
+2. Install UnrealGold-v0.1.19-android-arm64-x86_64.apk (over 0.1.0 to 0.1.18: settings and saved games are kept).
+3. Start Unreal Gold. The setup screen asks for the data folder (Choose folder... opens a browser) and for "All files access", checks the files, and starts the game with Play.
 
 ## Known issues
 
