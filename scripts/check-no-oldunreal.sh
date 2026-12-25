@@ -3,8 +3,8 @@
 # OldUnreal patch archives of packaging/setup/oldunreal.manifest. Our packages must carry none of OldUnreal's files: the player's
 # first start downloads them from OldUnreal. Needs the archives in third_party/oldunreal-*/dl (scripts/fetch-deps.sh); without
 # them the check says so and passes (set OU_CHECK_STRICT=1 to fail instead). Files of ours that replace one of theirs (a rebuilt
-# XOpenGLDrv) differ in bytes and pass. OldUnreal's licence texts (LICENSE.md) are not counted: they travel with our builds of
-# OldUnreal's SDK source, as the licence asks.
+# XOpenGLDrv) differ in bytes and pass. OldUnreal's license texts (LICENSE.md) are not counted: they travel with our builds of
+# OldUnreal's SDK source, as the license asks.
 set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 python3 -I - "$repo" "$@" <<'PY'
@@ -40,7 +40,7 @@ for f in macdmgs:
     for root, _, files in os.walk(top):
         for name in files:
             q = os.path.join(root, name)
-            if re.search(r"(?i)licen[cs]e", name): continue   # (OldUnreal's licence text travels with our builds of their SDK source)
+            if re.search(r"(?i)licen[cs]e", name): continue   # (OldUnreal's license text travels with our builds of their SDK source)
             if not os.path.islink(q) and os.path.getsize(q):
                 sums.setdefault(hashlib.sha256(open(q, "rb").read()).hexdigest(), f"{os.path.basename(f)}:{os.path.relpath(q, top)}")
 # a .dmg named on the command line (our macOS packages): its files are checked

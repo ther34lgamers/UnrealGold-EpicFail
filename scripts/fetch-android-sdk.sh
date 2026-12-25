@@ -3,7 +3,7 @@
 # NDK 27.2.12479018 (and platform-tools, for adb), with Google's command-line tools (SHA-256 pinned), and a JDK 21 into third_party/jdk
 # unless the system has a JDK 17 to 21. The Gradle wrapper of each app fetches Gradle and the Android Gradle Plugin itself.
 #   scripts/fetch-android-sdk.sh --accept-android-sdk-license
-# The licence is Google's Android SDK terms (https://developer.android.com/studio/terms) and the licences of the packages sdkmanager
+# The license is Google's Android SDK terms (https://developer.android.com/studio/terms) and the licenses of the packages sdkmanager
 # lists: running this with the option means you accept them.
 set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,7 +11,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 sdk="$repo/third_party/android-sdk"; zip=commandlinetools-linux-11076708_latest.zip
 sha=2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258
 # the JDK: the Gradle of the apps (8.10) cannot run on a JDK newer than 21, so unless the system has a JDK 17 to 21 one is installed into
-# third_party/jdk (Eclipse Temurin 21, SHA-256 pinned; GPLv2 with the Classpath Exception: no licence to accept)
+# third_party/jdk (Eclipse Temurin 21, SHA-256 pinned; GPLv2 with the Classpath Exception: no license to accept)
 jdkok() { [[ -x "$1/bin/javac" ]] && [[ "$("$1/bin/javac" -version 2>&1 | sed -n 's/^javac \([0-9]*\).*/\1/p')" =~ ^(17|18|19|20|21)$ ]]; }
 . "$repo/scripts/android-env.sh" 2> /dev/null || true
 if ! jdkok "${JAVA_HOME:-/nonexistent}"; then

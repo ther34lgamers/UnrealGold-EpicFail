@@ -28,9 +28,9 @@
 #   UGoldMaterials-Tools/                 the normal-map generator: Windows the tools zip's content (package-materials-windows.sh,
 #                                         its own Python; TOOLS_VERSION), Linux the Python scripts with make-materials.sh (system python3)
 #   Linux: <engine folder>/SoftDrv.so     the software renderer port for 227 (PKG=SoftDrv227 scripts/build-softdrv.sh, release
-#                                         sysroots), SoftDrv-source.zip (its licence: the source with every copy), UnrealGold.sh (the launcher
+#                                         sysroots), SoftDrv-source.zip (its license: the source with every copy), UnrealGold.sh (the launcher
 #                                         starts the engine with -NoForceSDLDrv), tools/drop-opengl.sh (run by the setup, then deleted)
-#   UnrealGold-LICENSE.txt (ours), OldUnreal-LICENSE.md (the SDK's licence text, which our builds of its source stay under)
+#   UnrealGold-LICENSE.txt (ours), OldUnreal-LICENSE.md (the SDK's license text, which our builds of its source stay under)
 # What the setup changes of OldUnreal's files, on the player's PC: OpenGLDrv is taken out (modules, texts, settings; Linux ARM64 keeps it),
 # Linux x64/ARM64 drop the 32-bit engine from System, ARM64 gets the ini templates 227k's own SystemARM64 lacks. windows-x86 keeps 227k's own
 # SoftDrv.dll (the reference the port matches).
@@ -134,7 +134,7 @@ tools = ("Double-click UGoldMaterials-Tools\\Make materials.bat (64-bit Windows;
          if win else "In a terminal, run UGoldMaterials-Tools/make-materials.sh (it needs python3 with NumPy, SciPy and Pillow; see its README.txt).")
 note = ("" if win or plat == "linux-arm64" else
         "OpenGL (OpenGLDrv) is replaced by XOpenGL; settings that name it are changed at the start.\n")
-lic = "" if plat == "windows-x86" else "SoftDrv-source.zip: the software renderer port's source and licence (which asks for the source with every copy).\n"
+lic = "" if plat == "windows-x86" else "SoftDrv-source.zip: the software renderer port's source and license (which asks for the source with every copy).\n"
 t = open(src, encoding="utf-8").read()
 for k, v in {"@VERSION@": tag, "@PLATFORM_NAME@": names[plat], "@MOD_VERSION@": modv, "@START@": start, "@INSTALL@": install, "@LINUX_SOFTDRV@": soft, "@OPENGL_NOTE@": note,
              "@TOOLS_HOW@": tools, "@LINUX_LICENCE@": lic,
@@ -222,11 +222,11 @@ for p in "${plats[@]}"; do
     dll="$repo/build/softdrv227/windows-x64/SoftDrv.dll"; [[ -f "$dll" ]] || { echo "missing $dll: run without --no-build" >&2; exit 1; }
     cp "$dll" "$st/$bindir/SoftDrv.dll"
   fi
-  if [[ $p == linux-* || $p == windows-x64 ]]; then                  # its licence: the source with every copy
+  if [[ $p == linux-* || $p == windows-x64 ]]; then                  # its license: the source with every copy
     rm -rf "$work/softdrv-source"; "$repo/scripts/softdrv-source.sh" "$work/softdrv-source/Unreal-SoftDrv" >/dev/null
     ( cd "$work/softdrv-source" && TZ=UTC find Unreal-SoftDrv -exec touch -h -d "2026-01-01 00:00" {} + && zip -X -q -r "$st/SoftDrv-source.zip" Unreal-SoftDrv )
   fi
-  # --- read-me and licences
+  # --- read-me and licenses
   readme "$p" "$top/README.txt"
   if [[ $p == windows* ]]; then sed 's/$/\r/' "$repo/LICENSE" > "$st/UnrealGold-LICENSE.txt"; else cp "$repo/LICENSE" "$st/UnrealGold-LICENSE.txt"; fi
   cp "$tp/sdk/LICENSE.md" "$st/OldUnreal-LICENSE.md"

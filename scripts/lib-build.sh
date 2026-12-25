@@ -7,7 +7,7 @@
 # --any-tag: the tag is only a name in the file names (test builds, e.g. ci-1): the vX.Y.Z format is not required.
 # With none of --desktop, --android and --macos, desktop and Android are built. --code is the Android version code (required for the app; it must grow with every
 # published APK). --debug: the Android app as a debug build (debuggable, signed with Gradle's debug key, written as ...-debug.apk; no release
-# key and no --code needed); the desktop packages have no debug variant. The licence options accept Microsoft's (the Windows zips' C runtime and SDK) and Google's (the Android SDK) terms.
+# key and no --code needed); the desktop packages have no debug variant. The license options accept Microsoft's (the Windows zips' C runtime and SDK) and Google's (the Android SDK) terms.
 tag=""; code=""; want_desktop=0; want_android=0; want_macos=0; game_dir=""; ms=""; gsdk=0; do_fetch=1; debug=0; any_tag=0
 build_args() {
   while [[ $# -gt 0 ]]; do
@@ -52,7 +52,7 @@ py_check() {     # py_check <apt packages> <module...>
   local pk="$1"; shift; local m
   for m in "$@"; do python3 -c "import $m" 2> /dev/null || { echo "python3 lacks the module $m" >&2; echo "Debian/Ubuntu: sudo apt install $pk" >&2; exit 2; }; done
 }
-android_sdk() {  # installs the Android SDK/NDK when missing; the licence must be accepted with --accept-android-sdk-license
+android_sdk() {  # installs the Android SDK/NDK when missing; the license must be accepted with --accept-android-sdk-license
   . "$repo/scripts/android-env.sh" 2> /dev/null || true
   if [[ -d "${ANDROID_NDK:-/nonexistent}" && -d "$ANDROID_HOME/build-tools" && -x "${JAVA_HOME:-/nonexistent}/bin/javac" ]]; then return 0; fi
   [[ $gsdk == 1 ]] || { echo "no Android SDK/NDK or no JDK 17 to 21: run again with --accept-android-sdk-license (it installs them into third_party/android-sdk and third_party/jdk), or set ANDROID_HOME, ANDROID_NDK and JAVA_HOME" >&2; exit 2; }

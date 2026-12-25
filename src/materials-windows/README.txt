@@ -28,4 +28,4 @@ The NabNrm files are made from the original's textures: for your own use, don't 
 
 Licences
 --------
-The tools (tools, src): LICENSE.txt (noncommercial, attribution). Python (python\LICENSE.txt), NumPy, SciPy and Pillow (python\Lib\site-packages\*.dist-info) under their own licences.
+The tools (tools, src): LICENSE.txt (noncommercial, attribution). Python (python\LICENSE.txt), NumPy, SciPy and Pillow (python\Lib\site-packages\*.dist-info) under their own licenses.

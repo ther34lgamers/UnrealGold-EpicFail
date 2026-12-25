@@ -11,7 +11,7 @@
 #
 # The zip:
 #   <top>/<start>.sh, <desktop>      what the player starts (the script runs app/AppRun; the .desktop file starts the script)
-#   <top>/README.txt, <extra files>  the player's instructions, licences
+#   <top>/README.txt, <extra files>  the player's instructions, licenses
 #   <top>/app/AppRun, game.conf, game.id, setup/{ou-setup.sh,oldunreal.manifest}, game/ (the payload, .ou-arch, .payload-id)
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; repo="$(cd "$here/.." && pwd)"

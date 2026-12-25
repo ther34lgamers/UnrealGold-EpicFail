@@ -29,7 +29,7 @@
 #                                 `apt-get download` (no root needed; Debian/Ubuntu)
 #   build/tools/xwin-splat/       the Microsoft C runtime and Windows SDK (x86) for the Windows modules, downloaded with xwin.
 #   build/tools/xwin-splat-x64/   the same for x64 (Unreal Gold's 64-bit Windows mesh lighting module).
-#                                 This accepts Microsoft's licence terms, so it only runs with --accept-microsoft-license
+#                                 This accepts Microsoft's license terms, so it only runs with --accept-microsoft-license
 #                                 (https://go.microsoft.com/fwlink/?LinkId=2086102). Without it the Windows zip cannot be built.
 #   build/tools/appimage-runtime/ the AppImage type 2 runtimes (x86_64, aarch64, i686; GitHub AppImage/type2-runtime, release
 #                                 20251108, SHA-256 as GitHub publishes them) that scripts/make-appimage.sh puts in front of each
@@ -210,7 +210,7 @@ echo "== Microsoft C runtime and Windows SDK (xwin)"
 if [[ $skip_win == 1 || $skip_ms == 1 ]]; then echo "   skipped ($([[ $skip_ms == 1 ]] && echo --unreal-desktop || echo --skip-windows))"
 elif [[ -d "$xw/crt/lib/x86" ]]; then echo "   present"
 elif [[ $accept != 1 ]]; then
-  echo "   NOT fetched: the Windows zip needs Microsoft's C runtime and SDK, which come with Microsoft's licence terms."
+  echo "   NOT fetched: the Windows zip needs Microsoft's C runtime and SDK, which come with Microsoft's license terms."
   echo "   Re-run with --accept-microsoft-license to download them (or --skip-windows to silence this)."
 else
   xwv=0.10.0; xwf="xwin-$xwv-x86_64-unknown-linux-musl.tar.gz"
@@ -229,7 +229,7 @@ echo "== Microsoft C runtime and Windows SDK, x64 (xwin)"
 if [[ $skip_win == 1 || $skip_ms == 1 ]]; then echo "   skipped"
 elif [[ -d "$xw64/crt/lib/x86_64" ]]; then echo "   present"
 elif [[ $accept != 1 ]]; then
-  echo "   NOT fetched: Microsoft's licence terms apply; re-run with --accept-microsoft-license (or --skip-windows)."
+  echo "   NOT fetched: Microsoft's license terms apply; re-run with --accept-microsoft-license (or --skip-windows)."
 else
   xwv=0.10.0; xwf="xwin-$xwv-x86_64-unknown-linux-musl.tar.gz"
   mkdir -p "$repo/build/tools/xwin-dl"

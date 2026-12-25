@@ -11,7 +11,7 @@ One command builds everything a release holds, from a fresh clone on a Linux x86
 sudo apt install clang lld llvm binutils g++ file python3 python3-numpy python3-scipy python3-pil python3-capstone zip unzip rsync curl xz-utils bzip2 git squashfs-tools
 ```
 
-* For the Android app, a JDK 21 and the Android SDK and NDK. The build installs them into `third_party/` when you accept Google's licence (below).
+* For the Android app, a JDK 21 and the Android SDK and NDK. The build installs them into `third_party/` when you accept Google's license (below).
 * Your own copy of Unreal and Return to Na Pali. The build reads the ini templates, the icon and the data list, and its 227 `ucc` compiles the script packages. No file of the original ends up in a package. `--game-dir <folder>` points at it (default `~/Games/UnrealGold`, or `UNREAL_DIR`).
 * For the macOS image, a Mac (Apple silicon or Intel) with Xcode's command line tools and python3, reachable over passwordless `ssh` (below).
 
@@ -63,4 +63,4 @@ Normal maps and reflections are made from your own textures and are never part o
 
 ## Licences
 
-Our own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licences, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.
+Our own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licenses, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.
