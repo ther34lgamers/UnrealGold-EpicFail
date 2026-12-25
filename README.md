@@ -1,4 +1,4 @@
-# Unreal Gold
+# Unreal Gold - Release #1 of the EpicFail Collection
 
 Unreal and Return to Na Pali (Unreal Gold) on OldUnreal's 227k engine, for Windows (x86, x64), Linux (x86, x86-64, ARM64), macOS and Android. The desktop packages and the Android app share one version number. By the real gamers.
 
