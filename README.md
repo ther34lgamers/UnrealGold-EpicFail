@@ -58,6 +58,6 @@ Extract a newer zip over the old one, drag the newer app over the old one, or in
 * `MATERIALS.md`: normal maps and reflections from your own textures, and where they go.
 * `docs/RENDERERS.md`: the renderers the packages carry.
 
-## Licences
+## Licenses
 
 The port's own work is under `LICENSE` (noncommercial, attribution). OldUnreal's patch keeps its own terms; its notices arrive with the download. The renderer and engine sources we build carry their own licences, which travel with them. No game content belongs in this repository, ever: not the original's files, and not anything made from them.
