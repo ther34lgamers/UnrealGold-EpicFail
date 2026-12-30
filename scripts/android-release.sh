@@ -14,7 +14,7 @@ tag="${1:?usage: scripts/android-release.sh <tag> <version code>}"; code="${2:-}
 . "$repo/scripts/android-env.sh"; sdk="$ANDROID_HOME"; jdk="$JAVA_HOME"     # fetch-android-sdk.sh's SDK, else the environment's
 bt="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
 key="${UE_RELEASE_KEYSTORE:-$HOME/.config/unreal227-android/release.jks}"
-[[ "${APK_DEBUG:-0}" == 1 ]] || [[ -f "$key" ]] || "$repo/scripts/android-newkey.sh" "$key" unreal227     # a clean machine has none: make one (it says what that means)
+[[ "${APK_DEBUG:-0}" == 1 ]] || [[ -f "$key" ]] || "$repo/scripts/android-newkey.sh" "$key" unreal227 "CN=Unreal 227 for Android"     # a clean machine has none: make one (it says what that means)
 jnir="$GAME_FOLDER/android/app/src/main/jniLibs"; jni="$jnir/arm64-v8a"
 [[ -f "$GAME_FOLDER/android/app/src/main/assets/ue-payload.txt" ]] || { echo "no staged payload: scripts/android-libs.sh, then tools/android_payload.py" >&2; exit 1; }
 for need in libld_so.so libc_so_6.so libm_so_6.so libue227exe.so libnabgpu.so libaxopengl.so; do [[ -f "$jni/$need" ]] || { echo "missing $need (scripts/android-libs.sh)" >&2; exit 1; }; done
