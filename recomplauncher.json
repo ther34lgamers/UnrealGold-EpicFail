@@ -1,0 +1,128 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Unreal Gold",
+  "repo": "ther34lgamers/UnrealGold-EpicFail",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Unreal Gold folder",
+      "help": "The one with Maps, Music, Sounds and Textures (CD, GOG or Steam). It's only read. On Linux the game keeps reading it, so leave it where it is.",
+      "role": "game",
+      "formats": [{ "type": "folder" }]
+    }
+  ],
+  "prepare": {
+    "program": ["Unreal Gold.exe", "UnrealGold.AppImage"],
+    "args": ["--prepare", "--game-dir={input:game}"],
+    "label": "OldUnreal's engine and this port's files",
+    "done": ["{data}/setup-done.txt"],
+    "options": [
+      {
+        "id": "oldunreal_patch",
+        "label": "Download OldUnreal's 227k_15 patch",
+        "note": "Required: it's the engine the game runs on, and only OldUnreal distributes it. About 125 MB from github.com/OldUnreal, once.",
+        "required": true,
+        "args": ["--download-patch", "--accept-oldunreal-license"],
+        "license": { "name": "OldUnreal's license", "url": "https://github.com/OldUnreal/Unreal-testing/blob/master/LICENSE.md" }
+      }
+    ]
+  },
+  "start": {
+    "program": ["Unreal Gold.exe", "UnrealGold.AppImage"],
+    "args": ["--game-dir={input:game}"],
+    "opens": "game"
+  },
+  "saves": ["{data}/game/Save"],
+  "android_saves": ["{storage}/UnrealGold/Save"],
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        { "path": "{data}/game/SystemARM64/UnrealLinux.ini", "if": "{data}/game/SystemARM64/UnrealLinux.ini" },
+        { "path": "{data}/game/System64/UnrealLinux.ini", "if": "{data}/game/System64/UnrealLinux.ini" },
+        { "path": "{data}/game/System/UnrealLinux.ini", "if": "{data}/game/System/UnrealLinux.ini" },
+        { "path": "{data}/game/System64/Unreal.ini", "if": "{data}/game/System64/Unreal.ini" },
+        { "path": "{data}/game/System/Unreal.ini" }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "help": "XOpenGL and XOpenGL EX need OpenGL 3.3. EX adds per-pixel lighting on characters and weapons (64-bit Linux). Software is the original look, without OpenGL.",
+      "group": "Video",
+      "choices": [
+        {
+          "label": "XOpenGL",
+          "set": {
+            "Engine.Engine/GameRenderDevice": "XOpenGLDrv.XOpenGLRenderDevice",
+            "Engine.Engine/WindowedRenderDevice": "XOpenGLDrv.XOpenGLRenderDevice"
+          }
+        },
+        {
+          "label": "XOpenGL EX",
+          "set": {
+            "Engine.Engine/GameRenderDevice": "XOpenGLDrvEX.XOpenGLRenderDevice",
+            "Engine.Engine/WindowedRenderDevice": "XOpenGLDrvEX.XOpenGLRenderDevice"
+          }
+        },
+        {
+          "label": "Software",
+          "set": {
+            "Engine.Engine/GameRenderDevice": "SoftDrv.SoftwareRenderDevice",
+            "Engine.Engine/WindowedRenderDevice": "SoftDrv.SoftwareRenderDevice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "antialiasing",
+      "label": "Anti-Aliasing",
+      "help": "Smoother edges, at a cost in frame rate. For the XOpenGL renderer.",
+      "group": "Video",
+      "when": { "Engine.Engine/GameRenderDevice": "XOpenGLDrv.XOpenGLRenderDevice" },
+      "choices": [
+        { "label": "Off", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseAA": "False" } },
+        { "label": "2x", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseAA": "True", "XOpenGLDrv.XOpenGLRenderDevice/NumAASamples": "2" } },
+        { "label": "4x", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseAA": "True", "XOpenGLDrv.XOpenGLRenderDevice/NumAASamples": "4" } },
+        { "label": "8x", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseAA": "True", "XOpenGLDrv.XOpenGLRenderDevice/NumAASamples": "8" } }
+      ]
+    },
+    {
+      "id": "vsync",
+      "label": "V-Sync",
+      "help": "Stops tearing. Adaptive lets a late frame through instead of waiting. For the XOpenGL renderer.",
+      "group": "Video",
+      "when": { "Engine.Engine/GameRenderDevice": "XOpenGLDrv.XOpenGLRenderDevice" },
+      "choices": [
+        { "label": "Off", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseVSync": "Off" } },
+        { "label": "On", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseVSync": "On" } },
+        { "label": "Adaptive", "set": { "XOpenGLDrv.XOpenGLRenderDevice/UseVSync": "Adaptive" } }
+      ]
+    }
+  ],
+  "folders": {
+    "logs": [
+      { "path": "{data}/game/SystemARM64", "if": "{data}/game/SystemARM64" },
+      { "path": "{data}/game/System64", "if": "{data}/game/System64" },
+      { "path": "{data}/game/System" }
+    ],
+    "saves": [{ "path": "{data}/game/Save" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" },
+    { "id": "logs", "label": "Open Settings and Logs Folder", "open": "logs" }
+  ],
+  "exit_codes": {
+    "20": "The game isn't set up for this version yet. Set it up again on the game's page.",
+    "21": "It couldn't find your Unreal Gold folder. Pick it again on the game's page."
+  },
+  "system": {
+    "windows": { "graphics": { "opengl": "3.3" } },
+    "linux": { "glibc": "2.35", "graphics": { "opengl": "3.3" } },
+    "notes": "The software renderer needs no OpenGL. Setting up on Linux needs curl or wget, tar, bzip2 and python3."
+  }
+}

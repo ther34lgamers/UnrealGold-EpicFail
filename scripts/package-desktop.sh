@@ -14,8 +14,8 @@
 #
 # What a zip contains (the files are our own; nothing of OldUnreal's: scripts/check-no-oldunreal.sh stops the build otherwise):
 #   Windows: UnrealGold/Unreal Gold.exe (src/desktop/windows/launcher.c + packaging/setup/ousetup.c: the setup and the start),
-#     UnrealGold/payload/ (what is laid over the engine), README.txt
-#   Linux: UnrealGold/UnrealGold.sh, "Unreal Gold.desktop", README.txt and app/ (scripts/make-linux-package.sh: AppRun, game.conf,
+#     UnrealGold/payload/ (what is laid over the engine), README.txt, recomplauncher.json
+#   Linux: UnrealGold/UnrealGold.sh, "Unreal Gold.desktop", README.txt, recomplauncher.json (RecompLauncher's profile) and app/ (scripts/make-linux-package.sh: AppRun, game.conf,
 #     setup library, game/ = the payload); the AppImage is app/ in one file
 #   the payload:
 #   System/UGoldPad.u, .int               Mod > Gamepad and the HUD page without a keyboard (scripts/build-gamepad.sh)
@@ -234,12 +234,13 @@ for p in "${plats[@]}"; do
   zip="$rel/UnrealGold-$tag-$p.zip"; rm -f "$zip"
   if [[ $p == linux-* ]]; then
     "$repo/scripts/make-linux-package.sh" --game unreal --arch "$(case $p in linux-x64) echo amd64 ;; linux-arm64) echo arm64 ;; *) echo x86 ;; esac)" --payload "$st" \
-      --top UnrealGold --start UnrealGold.sh --desktop "Unreal Gold.desktop" --id "$tag $commit" --out "$zip" --readme "$top/README.txt"
+      --top UnrealGold --start UnrealGold.sh --desktop "Unreal Gold.desktop" --id "$tag $commit" --out "$zip" --readme "$top/README.txt" --extra "$GAME_FOLDER/recomplauncher.json"
     # Linux: the same as an AppImage (build/release/UnrealGold-<tag>-<platform>.AppImage)
     "$repo/scripts/make-appimage.sh" "$zip" | sed 1d
   else
     winlauncher "$p" "$top/Unreal Gold.exe"
     mkdir -p "$top/UnrealGold"; mv "$st" "$top/UnrealGold/payload"; mv "$top/Unreal Gold.exe" "$top/README.txt" "$top/UnrealGold/"
+    cp "$GAME_FOLDER/recomplauncher.json" "$top/UnrealGold/"
     ( cd "$top" && zip -X -y -q -r -9 "$zip" UnrealGold )
     echo "$(basename "$zip"): $(du -h "$zip" | cut -f1)"
   fi

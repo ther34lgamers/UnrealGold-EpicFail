@@ -8,6 +8,10 @@
  * newer ones), lays payload\ over it, takes OpenGLDrv out (XOpenGLDrv, our build of 227k's, is the OpenGL renderer) and deletes the
  * download, in a window that shows each step. Later starts compare the stamp (OldUnreal-port-setup.txt in the game folder) and go on:
  * a settings file that still names OpenGLDrv is corrected, then System[64]\Unreal.exe starts with the arguments given.
+ *
+ * RecompLauncher (recomplauncher.json) runs "--prepare --game-dir=<folder>" once, without a window (OuPrepare): the game is then set up
+ * in the data folder it gives, from a copy of the player's files and OldUnreal's patch, downloaded after the player's tick. Play starts that
+ * one and waits for it to end. Without RecompLauncher and without --prepare nothing of this applies.
  */
 #define WIN32_LEAN_AND_MEAN
 #ifndef UNICODE
@@ -132,6 +136,28 @@ static BOOL Patch(const WCHAR* Target, WCHAR* Err)
 	return TRUE;
 }
 
+/* the setup step's end: Unreal.ini as the engine makes it at its first start (a copy of Default.ini), so that a launcher can write settings into it */
+static void MakeSettings(const WCHAR* Target)
+{
+	WCHAR Bin[MAX_PATH], From[MAX_PATH], To[MAX_PATH];
+	OuJoin(Bin, Target, BINDIR); if (!Bin[0]) return;
+	OuJoin(From, Bin, L"Default.ini"); OuJoin(To, Bin, L"Unreal.ini");
+	if (From[0] && To[0]) CopyFileW(From, To, TRUE);
+	FixFile(Bin, L"Unreal.ini", FALSE);
+	OuJoin(To, Target, L"Save"); if (To[0]) OuMakeDirs(To);        /* (the player's own folder has one) */
+}
+/* past a leading --game-dir=... (this program's, not the engine's) */
+static const WCHAR* SkipGameDir(const WCHAR* C)
+{
+	while (!wcsncmp(C + (*C == L'"'), L"--game-dir=", 11))
+	{
+		BOOL Q = FALSE;
+		for (; *C && (Q || (*C != L' ' && *C != L'\t')); C++) if (*C == L'"') Q = !Q;
+		while (*C == L' ' || *C == L'\t') C++;
+	}
+	return C;
+}
+
 static const WCHAR* ExtraArgs(void)
 {
 	const WCHAR* C = GetCommandLineW();
@@ -144,12 +170,15 @@ static const WCHAR* ExtraArgs(void)
 int WINAPI wWinMain(HINSTANCE Inst, HINSTANCE Prev, LPWSTR CmdLine, int Show)
 {
 	static WCHAR Cmd[32768]; WCHAR Root[MAX_PATH], Bin[MAX_PATH], Exe[MAX_PATH]; OuGame G; STARTUPINFOW Si; PROCESS_INFORMATION Pi; const WCHAR* Args = ExtraArgs();
+	WCHAR Data[MAX_PATH]; BOOL Launcher = OuLauncherData(Data); DWORD Code = 0;
 	ZeroMemory(&G, sizeof(G));
 	G.AppName = TITLE; G.AppId = L"UnrealGold-227"; G.Engine = OuFind(L"227k-windows"); G.EngineWhat = L"OldUnreal's Unreal 227k_15 patch";
 	G.Map = MapEntry; G.OwnFolder = FALSE; G.IsGameFolder = IsGameFolder; G.GameHint = L"the one with Maps, Music, Sounds and Textures";
 	G.PayloadDir = L"payload"; G.PayloadId = PORT_ID; G.Patch = Patch; G.StampFile = L"OldUnreal-port-setup.txt";
 	if (!G.Engine) return Fail(L"This program has no download for 227k.");
-	if (!OuEnsure(&G, Root)) return 1;
+	if (OuHasArg(L"--prepare")) return OuPrepare(&G, MakeSettings);
+	if (Launcher) { if (!OuPrepared(&G, Root)) return 20; Args = SkipGameDir(Args); }
+	else if (!OuEnsure(&G, Root)) return 1;
 	OuJoin(Bin, Root, BINDIR); OuJoin(Exe, Bin, L"Unreal.exe");
 	if (!Bin[0] || !Exe[0]) return Fail(L"This folder's path is too long: move the game to a shorter one.");
 	if (!OuExists(Bin, L"Unreal.exe")) return Fail(L"Unreal.exe is not in the game folder. Delete OldUnreal-port-setup.txt in it and start again to set it up again.");
@@ -158,6 +187,7 @@ int WINAPI wWinMain(HINSTANCE Inst, HINSTANCE Prev, LPWSTR CmdLine, int Show)
 	wsprintfW(Cmd, L"\"%s\" %s", Exe, Args);
 	ZeroMemory(&Si, sizeof(Si)); Si.cb = sizeof(Si);
 	if (!CreateProcessW(NULL, Cmd, NULL, NULL, FALSE, 0, NULL, Bin, &Si, &Pi)) return Fail(L"Could not start Unreal.exe.");
+	if (Launcher) { WaitForSingleObject(Pi.hProcess, INFINITE); GetExitCodeProcess(Pi.hProcess, &Code); }      /* (it follows this program: play time, crashes) */
 	CloseHandle(Pi.hThread); CloseHandle(Pi.hProcess);
-	return 0;
+	return (int)Code;
 }

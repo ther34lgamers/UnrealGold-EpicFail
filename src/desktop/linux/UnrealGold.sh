@@ -116,6 +116,8 @@ if [[ -f "$ini" ]]; then
   rm -f "$tmp"
 fi
 
+[[ "${OU_SETTINGS_ONLY:-0}" == 1 ]] && exit 0      # (AppRun --prepare: the settings file is made, the game is not started)
+
 cd "$root/$bindir" || exit 1
 # The gamepad's D-pad and the restart from the game's menus: their libraries, when this engine has them, are preloaded into it (only
 # into the engine). A restart ends the engine with exit code 85 (UGoldRestart) and the game is started again here: with the arguments the
