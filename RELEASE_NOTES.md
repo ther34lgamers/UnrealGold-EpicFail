@@ -1,3 +1,11 @@
+## Changes since v0.1.21
+
+- **The window title says "Unreal Gold" on every platform:** 227k left the window untitled on Linux and macOS (an empty title bar), and on Windows it said "Unreal".
+- **Linux:** the game's window now carries the game's own window class (and Wayland app id), and the `.desktop` files name it, so docks, taskbars and window switchers show the game's name and icon; before, every port's window had the engine binary's class (`unreal-bin-amd64`, shared with other ports).
+- **Windows:** `--game-dir=<folder>` on the command line (as the `README.txt` describes) is used at the first start; before, the folder browser still opened.
+- The rest of the game is as in v0.1.21; the Android app is unchanged (the APK is still v0.1.19).
+- Checked: the titles were read from the running game on Linux (a virtual display), on Windows (under Wine: the start-up window; the game window then waits behind 227k's first-time settings) and on an M1 Mac, the window class on Linux. `--game-dir` on Windows was compiled into every launcher, not run.
+
 ## Requirements
 
 - Your own **Unreal Gold** (Unreal and Return to Na Pali; CD, GOG or Steam): the folder with Maps, Music, Sounds and Textures. No download contains game files or any of OldUnreal's files: the first start downloads OldUnreal's 227k_15 patch from OldUnreal (an internet connection, once).
@@ -41,5 +49,12 @@ The disk image's `README.txt` has the details; `open -a "Unreal Gold" --args --c
 - **The Mac app was tested on one Mac,** an M1 with macOS 27, natively (arm64), not on an Intel Mac or under Rosetta, nor on macOS 11 to 26. Its Cancel button and an update from one release to the next were not tried on a Mac. Reports are welcome.
 - The Mac app is signed ad hoc, not notarized: macOS asks once (step 2 above).
 - **The first start has not been run on a real Windows PC or on Linux ARM64 / 32-bit x86 hardware:** Windows was run under Wine, the Linux ARM64 and x86 packages are built the same way but were not started. The zenity and kdialog progress dialogs were not looked at (the terminal output was). Reports are welcome.
-- **This downloads from OldUnreal:** if their release page moves or changes a file, the first start stops at the checksum and says so; the package then needs an update.
+- **The download is OldUnreal's:** if their release page moves or changes a file, the first start stops at the checksum and says so; the package then needs an update.
 - **Intel and AMD Chromebooks have not been tried:** the x86-64 build was checked on Android's x86-64 emulator and on a PC, not on a real Chromebook. Reports are welcome.
+- The Menus button was tried on one device; the UT-style menus were not looked at after switching back with it.
+- Pixel lighting was looked at in a few levels and the creature tour, not through the whole game; the Linux ARM64 library has not been run on real hardware and the Windows libraries were run under Wine only.
+- The pads were tried with a real pad on a Mac (the same code) and with virtual pads on Linux, not yet with a real pad on Linux or Windows.
+- XOpenGL EX's relief and reflections were checked in a few levels on Linux x64 (and on a Mac), not yet with the Windows, Linux ARM64 and x86 libraries. In dark places the relief is faint at 100%.
+- A mouse has not been tried on Android, and the on-screen buttons use a fixed layout.
+- 227's XOpenGL (desktop) draws the materials with its own bump mapping; the software renderer ignores them.
+- Not in the PC downloads: the Android app's GPU renderer and touch controls.
