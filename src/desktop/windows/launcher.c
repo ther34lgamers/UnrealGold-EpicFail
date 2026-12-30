@@ -142,7 +142,8 @@ static void MakeSettings(const WCHAR* Target)
 	WCHAR Bin[MAX_PATH], From[MAX_PATH], To[MAX_PATH];
 	OuJoin(Bin, Target, BINDIR); if (!Bin[0]) return;
 	OuJoin(From, Bin, L"Default.ini"); OuJoin(To, Bin, L"Unreal.ini");
-	if (From[0] && To[0]) CopyFileW(From, To, TRUE);
+	/* (FirstRun: the engine's version, as its video setup leaves it. The launcher has the renderer setting, so Play opens the game and not that setup) */
+	if (From[0] && To[0] && CopyFileW(From, To, TRUE)) WritePrivateProfileStringW(L"FirstRun", L"FirstRun", L"227", To);
 	FixFile(Bin, L"Unreal.ini", FALSE);
 	OuJoin(To, Target, L"Save"); if (To[0]) OuMakeDirs(To);        /* (the player's own folder has one) */
 }

@@ -198,6 +198,7 @@ int OuCountFiles(const WCHAR* Dir)
 	} while (FindNextFileW(H, &F));
 	FindClose(H); return N;
 }
+static BOOL gTooLong;      /* CopyRec left a file out: its path does not fit */
 static BOOL CopyRec(const WCHAR* From, const WCHAR* To, void (*Progress)(int, int), int* Done, int Total)
 {
 	WCHAR Pat[MAX_PATH], A[MAX_PATH], B[MAX_PATH]; WIN32_FIND_DATAW F; HANDLE H; BOOL Ok = TRUE;
@@ -205,7 +206,7 @@ static BOOL CopyRec(const WCHAR* From, const WCHAR* To, void (*Progress)(int, in
 	OuJoin(Pat, From, L"*"); if (!Pat[0] || (H = FindFirstFileW(Pat, &F)) == INVALID_HANDLE_VALUE) return TRUE;
 	do {
 		if (!lstrcmpW(F.cFileName, L".") || !lstrcmpW(F.cFileName, L"..")) continue;
-		OuJoin(A, From, F.cFileName); OuJoin(B, To, F.cFileName); if (!A[0] || !B[0]) { Ok = FALSE; continue; }
+		OuJoin(A, From, F.cFileName); OuJoin(B, To, F.cFileName); if (!A[0] || !B[0]) { Ok = FALSE; gTooLong = TRUE; continue; }
 		if (F.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { if (!CopyRec(A, B, Progress, Done, Total)) Ok = FALSE; }
 		else { if (!CopyOne(A, B)) Ok = FALSE; (*Done)++; if (Progress) Progress(*Done, Total); }
 		if (gCancelled) { Ok = FALSE; break; }
@@ -825,6 +826,16 @@ static BOOL CopyPlayer(const WCHAR* From, const WCHAR* To)
 	}
 	return TRUE;
 }
+/* the retail game's texts in System that the patch has newer ones of in SystemLocalized: the engine would take the old ones (OldUnreal's installer
+ * deletes them too) */
+static void DropOldTexts(const WCHAR* Target)
+{
+	WCHAR Loc[MAX_PATH], Sys[MAX_PATH], P[MAX_PATH]; WIN32_FIND_DATAW F; HANDLE H;
+	OuJoin(Loc, Target, L"SystemLocalized\\int"); OuJoin(Sys, Target, L"System"); if (!Loc[0] || !Sys[0]) return;
+	OuJoin(P, Loc, L"*.int"); if (!P[0] || (H = FindFirstFileW(P, &F)) == INVALID_HANDLE_VALUE) return;
+	do { OuJoin(P, Sys, F.cFileName); if (P[0]) DeleteFileW(P); } while (FindNextFileW(H, &F));
+	FindClose(H);
+}
 /* two spellings of one folder count as one: a trailing backslash, upper and lower case */
 static BOOL SameFolder(const char* A, const char* B)
 {
@@ -832,7 +843,7 @@ static BOOL SameFolder(const char* A, const char* B)
 	while (La > 3 && A[La - 1] == '\\') La--; while (Lb > 3 && B[Lb - 1] == '\\') Lb--;
 	return La == Lb && !_strnicmp(A, B, La);
 }
-static int PrepareFailed(const WCHAR* Text) { Say(TRUE, Text); return 1; }
+static int PrepareFailed(const WCHAR* Text) { Say(TRUE, gTooLong ? L"This folder's path is too long: move the game to a shorter one." : Text); return 1; }
 
 int OuPrepare(const OuGame* G, void (*Finish)(const WCHAR* Target))
 {
@@ -878,7 +889,7 @@ int OuPrepare(const OuGame* G, void (*Finish)(const WCHAR* Target))
 			if (!OuMakeDirs(Target) || !CopyPlayer(Game, Target)) return PrepareFailed(L"Could not copy your game's files (is the disk full?).");
 			wsprintfW(Msg, L"Unpacking %s", G->EngineWhat); OuUiStep(Msg);
 			if (!OuUnzip(Zip, Target, G->Map, G->MapUser, Err)) return PrepareFailed(Err);
-			OuRemoveTree(Cache);
+			OuRemoveTree(Cache); DropOldTexts(Target);
 		}
 		OuUiStep(L"Adding this port's files");
 		if (!OuCopyTree(Payload, Target, CopyProgress)) return PrepareFailed(L"Could not copy the port's files (is the game still running, or the disk full?).");
