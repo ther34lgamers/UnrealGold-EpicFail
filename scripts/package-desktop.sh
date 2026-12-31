@@ -231,6 +231,7 @@ for p in "${plats[@]}"; do
   if [[ $p == windows* ]]; then sed 's/$/\r/' "$repo/LICENSE" > "$st/UnrealGold-LICENSE.txt"; else cp "$repo/LICENSE" "$st/UnrealGold-LICENSE.txt"; fi
   cp "$tp/sdk/LICENSE.md" "$st/OldUnreal-LICENSE.md"
   "$repo/scripts/check-no-oldunreal.sh" "$st"
+  "$repo/scripts/check-no-build-paths.sh" "$st"
   zip="$rel/UnrealGold-$tag-$p.zip"; rm -f "$zip"
   if [[ $p == linux-* ]]; then
     "$repo/scripts/make-linux-package.sh" --game unreal --arch "$(case $p in linux-x64) echo amd64 ;; linux-arm64) echo arm64 ;; *) echo x86 ;; esac)" --payload "$st" \

@@ -57,7 +57,7 @@ if [[ $(uname) != Darwin ]]; then
     [[ -f "$repo/$f" ]] || { echo "no $f (scripts/build-gamepad.sh, build-materials.sh --script-only, scripts/build-xopenglex.sh 227 linux-amd64, scripts/fetch-deps.sh --macos)" >&2; exit 2; }
   done
   commit="$(git -C "$repo" rev-parse --short HEAD)"; [[ -z "$(git -C "$repo" status --porcelain)" ]] || commit+="+changes"
-  exec env MAC_SYNC="${inputs[*]} build/tools/sdl3/include" MAC_ENV="UEM_COMMIT=$commit MOD_VERSION=$MOD_VERSION" \
+  exec env MAC_SYNC="${inputs[*]} build/tools/sdl3/include build/tools/glm/glm" MAC_ENV="UEM_COMMIT=$commit MOD_VERSION=$MOD_VERSION" \
     "$repo/scripts/macos/remote.sh" scripts/package-macos.sh "$@"
 fi
 
@@ -72,6 +72,7 @@ for f in "$xgl" "$dpad"; do
   [[ -f "$f" ]] || { echo "no $f" >&2; exit 2; }
   [[ "$(lipo -archs "$f")" == "x86_64 arm64" ]] || { echo "$f: $(lipo -archs "$f"), not x86_64 + arm64" >&2; exit 2; }
 done
+scripts/check-no-build-paths.sh "$xgl" "$dpad"
 commit="${UEM_COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"   # (from Linux: the Mac's copy has no .git)
 
 out="build/macos/unreal/release/$tag"; stage="build/macos/unreal/stage-$tag"; top="$stage/UnrealGold"
