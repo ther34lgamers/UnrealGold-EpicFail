@@ -1,6 +1,6 @@
 # Unreal Gold - Release #1 of the EpicFail Collection
 
-Unreal and Return to Na Pali (Unreal Gold) on OldUnreal's 227k engine, for Windows (x86, x64), Linux (x86, x86-64, ARM64), macOS and Android. The desktop packages and the Android app share one version number. By the real gamers.
+Unreal and Return to Na Pali (Unreal Gold) on OldUnreal's 227k engine, for Windows (x64), Linux (x86, x86-64, ARM64), macOS and Android. The desktop packages and the Android app share one version number. By the real gamers.
 
 You need your own copy of Unreal and Return to Na Pali. Nothing of the original is in this repository or in any download, and nothing of OldUnreal's either: they don't allow redistributing their patch, so the first start downloads it straight from OldUnreal's GitHub page, checks it against a pinned SHA-256 and sets it up. That needs an internet connection, once.
 
@@ -10,7 +10,7 @@ You need your own copy of Unreal and Return to Na Pali. Nothing of the original 
 
 On the Releases page; `RELEASE_NOTES.md` has the notes of the latest release.
 
-* **Windows:** `UnrealGold-<version>-windows-x64.zip` (64-bit Windows, also Windows on ARM) or `-windows-x86.zip` (32-bit)
+* **Windows:** `UnrealGold-<version>-windows-x64.zip` (64-bit Windows, also Windows on ARM)
 * **Linux:** `UnrealGold-<version>-linux-x64.zip`, `-linux-arm64.zip` or `-linux-x86.zip`, or the same as `.AppImage`
 * **macOS:** `UnrealGold-<version>-macos.dmg` (Apple silicon and Intel)
 * **Android:** `UnrealGold-<version>-android-arm64-x86_64.apk` (64-bit ARM, and Intel or AMD Chromebooks)

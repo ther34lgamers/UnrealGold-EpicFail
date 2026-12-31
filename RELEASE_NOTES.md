@@ -1,17 +1,18 @@
-## Changes since v0.1.22
+## Changes since v0.2.0
 
-- **RecompLauncher (Windows and Linux):** [RecompLauncher](https://recomplauncher.com) can now set the game up and start it. Pick your Unreal Gold folder and tick the download of OldUnreal's 227k_15 patch, which is required and comes straight from OldUnreal. Your game folder is only read; settings, saves and logs stay in the launcher's folder for the game. The renderer, anti-aliasing and V-Sync can be set in the launcher. The Windows and Linux packages work without it exactly as before.
-- **Android: the app has a new signing key, so it can't update an older one.** Uninstall the old app first (see Installation). The app itself is unchanged since v0.1.19, and later versions will update this one.
-- **macOS:** no new disk image; the one from [0.1.22](https://github.com/ther34lgamers/UnrealGold-EpicFail/releases/tag/0.1.22) is still the current one.
-- The game itself is as in v0.1.22.
+- **Cloud saves on Android:** RecompLauncher on Android can now back up and restore the app's saved games, wherever your game folder is (an SD card too). Only RecompLauncher is given them. Phone and computer keep separate copies.
+- **Android:** the app tells Android that it is a game, so launchers list it with the games.
+- **macOS:** a new disk image. The game itself is as in 0.1.22.
+- **Windows:** the launcher and the renderer libraries now say what they are and who makes them, and the launcher has its icon.
+- **No 32-bit Windows zip:** some virus scanners took it for malware. We found nothing wrong in it, but it is left out for now. The 64-bit zip is for every 64-bit Windows.
 
 ## Requirements
 
 - Your own **Unreal Gold** (Unreal and Return to Na Pali; CD, GOG or Steam): the folder with Maps, Music, Sounds and Textures. No download contains game files or any of OldUnreal's files: the first start downloads OldUnreal's 227k_15 patch from OldUnreal (an internet connection, once).
 - **Android:** an arm64 Android device with Android 10 or newer, or an Intel or AMD Chromebook with Android apps.
-- **windows-x64:** 64-bit Windows, also Windows on ARM under its x64 emulation. **windows-x86:** 32-bit Windows. The game folder must be writable (not under `Program Files`).
+- **windows-x64:** 64-bit Windows, also Windows on ARM under its x64 emulation. The game folder must be writable (not under `Program Files`).
 - **linux-x64, linux-arm64, linux-x86:** Linux on x86-64, ARM64 or 32-bit x86 with glibc 2.35 or newer (2.34 on ARM64), and for the first start curl or wget, tar, bzip2 and python3.
-- For the materials on the desktop: on Windows a 64-bit Windows; on Linux python3 with NumPy, SciPy and Pillow.
+- For the materials on the desktop: on Linux python3 with NumPy, SciPy and Pillow.
 - **macOS:** macOS 11 or newer on Apple silicon or Intel, an internet connection for the first start, and your Unreal Gold folder (Maps, Music, Sounds and Textures; CD, GOG or Steam, copied from a PC).
 
 ## Installation
@@ -26,8 +27,8 @@ This is a separate copy: it doesn't take over settings or saved games from a gam
 
 ### Windows
 
-1. Download the Windows zip of this release (windows-x64 on 64-bit Windows).
-2. Extract either Windows zip (windows-x64 is the better choice on 64-bit Windows) anywhere and start `Unreal Gold.exe`.
+1. Download the Windows zip of this release.
+2. Extract it anywhere and start `Unreal Gold.exe`.
 3. Follow the steps in the window; it needs an internet connection once. Later starts go straight into the game. The zip's `README.txt` has the details.
 
 ### Linux
@@ -38,7 +39,7 @@ This is a separate copy: it doesn't take over settings or saved games from a gam
 
 ### macOS
 
-1. Download the disk image (`UnrealGold-v0.1.22-macos.dmg`, from the [0.1.22 release](https://github.com/ther34lgamers/UnrealGold-EpicFail/releases/tag/0.1.22)), open it and drag "Unreal Gold" to Applications (or anywhere).
+1. Download the disk image (`UnrealGold-v0.2.1-macos.dmg`), open it and drag "Unreal Gold" to Applications (or anywhere).
 2. The first time, macOS says it cannot check the app for malicious software (it is not signed by a registered Apple developer): open System Settings > Privacy & Security, scroll to the message about "Unreal Gold" and click "Open Anyway".
 3. At the first start the app sets the game's engine up, once, in a window that shows each step: it needs an internet connection.
 4. Then it asks for your Unreal Gold folder (Maps, Music, Sounds and Textures; CD, GOG or Steam, copied from a PC), unless that folder is beside the app, named "UnrealGold". The folder is only read. The materials generator is not in the Mac app: make the normal maps with UGoldMaterials-Tools of the Linux or Windows download and copy the NabNrm files into `~/Library/Application Support/UGold/System`.
@@ -49,13 +50,15 @@ The disk image's `README.txt` has the details; `open -a "Unreal Gold" --args --c
 
 1. Copy your Unreal Gold's System, Maps, Textures, Sounds and Music folders (and SystemLocalized and Help if you have them) to the device, by default to /sdcard/UnrealGold.
 2. If you have version 0.1.19 or older, uninstall it first: Android refuses the update because the signing key is new. Its settings are lost. Saved games are in the `Save` folder of your game folder (/sdcard/UnrealGold/Save by default) and stay; copy that folder somewhere safe before you uninstall.
-3. Install UnrealGold-v0.2.0-android-arm64-x86_64.apk.
+3. Install UnrealGold-v0.2.1-android-arm64-x86_64.apk.
 4. Start Unreal Gold. The setup screen asks for the data folder (Choose folder... opens a browser) and for "All files access", checks the files, and starts the game with Play.
 
 ## Known issues
 
 - **RecompLauncher support is new:** the setup was run by hand the way the launcher runs it, on Linux x64 and under Wine, not yet from the launcher on a real Windows PC. Reports are welcome.
 - **The Mac app was tested on one Mac,** an M1 with macOS 27, natively (arm64), not on an Intel Mac or under Rosetta, nor on macOS 11 to 26. Its Cancel button and an update from one release to the next were not tried on a Mac. Reports are welcome.
+- **A virus scanner may still flag the Windows zip:** the launcher is not signed and downloads OldUnreal's patch, which some scanners distrust. Everything in it can be built from this repository.
+- **Cloud saves on Android** were tried with RecompLauncher's copies on the device, not yet with the upload to its cloud.
 - The Mac app is signed ad hoc, not notarized: macOS asks once (step 2 above).
 - **The first start has not been run on a real Windows PC or on Linux ARM64 / 32-bit x86 hardware:** Windows was run under Wine, the Linux ARM64 and x86 packages are built the same way but were not started. The zenity and kdialog progress dialogs were not looked at (the terminal output was). Reports are welcome.
 - **The download is OldUnreal's:** if their release page moves or changes a file, the first start stops at the checksum and says so; the package then needs an update.
