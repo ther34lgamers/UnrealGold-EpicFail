@@ -34,7 +34,6 @@
     "opens": "game"
   },
   "saves": ["{data}/game/Save"],
-  "android_saves": ["{storage}/UnrealGold/Save"],
   "config": [
     {
       "id": "main",
