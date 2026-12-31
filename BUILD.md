@@ -47,7 +47,7 @@ It's built on a Mac, driven from the Linux PC over SSH: `scripts/macos/remote.sh
 MAC_HOST=<your Mac> scripts/build-release.sh v0.1.22 --desktop --macos --accept-microsoft-license
 ```
 
-On the Mac the build makes the whole app from OldUnreal's macOS disk image (`scripts/fetch-deps.sh --macos`, SHA-256 checked) and signs it ad hoc. Then it turns it into a small setup app that carries our files and byte deltas of the files we change (our bytes only), and no file of OldUnreal's. Before the image is made, the build runs that setup from OldUnreal's image, fresh and as an update, and checks that it rebuilds the app file for file. `scripts/check-no-oldunreal.sh` checks the image once more. `scripts/package-macos.sh <tag>` is the step on its own and lists anything missing. The app isn't notarized.
+On the Mac the build makes the whole app from OldUnreal's macOS disk image (`scripts/fetch-deps.sh --macos`, SHA-256 checked) and signs it ad hoc. Then it turns it into a small setup app that carries our files and byte deltas of the files we change (our bytes only), and no file of OldUnreal's. Before the image is made, the build runs that setup from OldUnreal's image, fresh and as an update, and checks that it rebuilds the app file for file. `scripts/check-no-oldunreal.sh` checks the image once more. `scripts/check-no-build-paths.sh` stops every package whose files name a folder of the building computer. `scripts/package-macos.sh <tag>` is the step on its own and lists anything missing. The app isn't notarized.
 
 ## Signing the Android app
 

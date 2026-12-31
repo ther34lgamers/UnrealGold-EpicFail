@@ -15,7 +15,7 @@ if [[ "${PLATFORM:-}" == macos ]]; then
   # universal, on a Mac or from Linux through scripts/macos/remote.sh -> build/macos/unreal/UGoldDpad.dylib (docs/MACOS.md)
   [[ $(uname) == Darwin ]] || exec env MAC_SYNC="build/tools/sdl3/include" "$repo/scripts/macos/remote.sh" scripts/build-dpad.sh
   out="$repo/build/macos/unreal"; mkdir -p "$out"
-  clang -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 -dynamiclib -O2 -Wall -Werror -I"$repo/build/tools/sdl3/include" "$GAME_FOLDER/src/native/UGoldDpad/UGoldDpad.c" \
+  clang -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 -dynamiclib -O2 -ffile-prefix-map="$repo/=" -Wall -Werror -I"$repo/build/tools/sdl3/include" "$GAME_FOLDER/src/native/UGoldDpad/UGoldDpad.c" \
     -o "$out/UGoldDpad.dylib" -undefined dynamic_lookup -install_name @rpath/UGoldDpad.dylib
   echo "UGoldDpad: $out/UGoldDpad.dylib ($(lipo -archs "$out/UGoldDpad.dylib"))"; exit 0
 fi
@@ -29,7 +29,7 @@ for p in linux-amd64 linux-arm64 linux-x86; do
   else echo "no sysroot $sr (scripts/fetch-deps.sh)" >&2; exit 2; fi
   for m in UGoldDpad UGoldRestart; do
     out="$repo/build/unreal/$m/$p"; mkdir -p "$out"
-    "${cc[@]}" -shared -fPIC -O2 -Wall -fvisibility=hidden -I"$repo/build/tools/sdl3/include" "$GAME_FOLDER/src/native/$m/$m.c" -o "$out/$m.so" -ldl
+    "${cc[@]}" -shared -fPIC -O2 -ffile-prefix-map="$repo/=" -Wall -fvisibility=hidden -I"$repo/build/tools/sdl3/include" "$GAME_FOLDER/src/native/$m/$m.c" -o "$out/$m.so" -ldl
     echo "$m: $out/$m.so"
   done
 done

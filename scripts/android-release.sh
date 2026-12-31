@@ -45,6 +45,7 @@ for f in "$jnir"/*/lib*.so; do
   [[ "$(unzip -p "$apk" "lib/$abi/$b" | md5sum | cut -c1-32)" == "$(md5sum "$f" | cut -c1-32)" ]] || { echo "MISMATCH $b" >&2; bad=$((bad + 1)); }
 done
 [[ $bad == 0 ]] || { echo "$bad of $n libraries differ in $apk" >&2; exit 1; }
+"$repo/scripts/check-no-build-paths.sh" "$apk"
 # (output captured first: with pipefail, "tool | grep -q" fails when grep stops reading and the tool gets SIGPIPE)
 certs="$(JAVA_HOME="$jdk" "$bt/apksigner" verify --print-certs "$apk" 2>/dev/null)"
 [[ "${APK_DEBUG:-0}" == 1 ]] || grep -q "Signer #1 certificate DN: CN=Unreal 227 for Android" <<< "$certs" || { echo "$apk is not signed with the release key" >&2; exit 1; }
