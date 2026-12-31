@@ -70,8 +70,11 @@ case "$platform" in
         /imsvc "$xw/crt/include" /imsvc "$xw/sdk/include/ucrt" /imsvc "$xw/sdk/include/um" /imsvc "$xw/sdk/include/shared" \
         /I"$src/Inc" /I"$src/Src" /I"$repo/src/native/common" "${exinc[@]/#//I}" /I"$hd/Core/Inc" /I"$hd/Engine/Inc" /I"$hd/Render/Inc" /I"$glm/glm" /I"$glm" "/Fo$obj/$(basename "$f" .cpp).obj" "$f" & pids+=($!)
     done; for p in "${pids[@]}"; do wait "$p"; done
-    "$lld/lld-link" /dll /nologo /machine:$mach "/out:$out/$name.dll" /libpath:"$xw/crt/lib/$a" /libpath:"$xw/sdk/lib/ucrt/$a" /libpath:"$xw/sdk/lib/um/$a" \
-      "$obj"/*.obj "$obj/Core.lib" "$obj/Engine.lib" "$obj/Render.lib" kernel32.lib user32.lib gdi32.lib opengl32.lib winmm.lib d3d11.lib dxgi.lib
+    # what the library is (virus scanners distrust one that does not say); llvm-rc: the llvm package, as llvm-dlltool
+    rc="$(command -v llvm-rc || ls /usr/lib/llvm-*/bin/llvm-rc 2>/dev/null | sort -V | tail -1)"; [[ -n "$rc" ]] || { echo "no llvm-rc (package llvm)" >&2; exit 2; }
+    python3 -I "$repo/packaging/setup/gen-win-rc.py" "$obj/$name.rc" 227.11 "$name: OpenGL renderer for Unreal 227 (community build)" "$name.dll"; "$rc" /no-preprocess /fo "$obj/$name.res" "$obj/$name.rc"
+    "$lld/lld-link" /dll /nologo /release /machine:$mach "/out:$out/$name.dll" /libpath:"$xw/crt/lib/$a" /libpath:"$xw/sdk/lib/ucrt/$a" /libpath:"$xw/sdk/lib/um/$a" \
+      "$obj"/*.obj "$obj/$name.res" "$obj/Core.lib" "$obj/Engine.lib" "$obj/Render.lib" kernel32.lib user32.lib gdi32.lib opengl32.lib winmm.lib d3d11.lib dxgi.lib
     rm -f "$out/$name.lib" "$out/$name.exp"; echo "built $out/$name.dll" ;;
   macos)
     # OldUnreal's static macOS app (scripts/macos/module.sh; docs/MACOS.md): the Linux flags, SDL 3's headers as for Linux
