@@ -2,7 +2,7 @@
 # Build everything an Unreal Gold release holds, from a clean clone, in one command (BUILD.md has the details):
 #   scripts/build-release.sh <tag> [--code N] [--desktop] [--android] [--macos] [--game-dir DIR]
 #                            [--accept-microsoft-license] [--accept-android-sdk-license] [--no-fetch] [--any-tag]
-# -> build/release/UnrealGold-<tag>-{windows-x86,windows-x64,linux-x86,linux-x64,linux-arm64}.zip, UnrealGold-<tag>-linux-*.AppImage,
+# -> build/release/UnrealGold-<tag>-{windows-x64,linux-x86,linux-x64,linux-arm64}.zip, UnrealGold-<tag>-linux-*.AppImage,
 #    UnrealGold-<tag>-android-arm64-x86_64.apk, UGoldMaterials-Tools-*-windows.zip (the materials generator for Windows) and SHA256SUMS.
 # --game-dir: your Unreal Gold install with OldUnreal's 227 patch for Linux (default ~/Games/UnrealGold, or UNREAL_DIR): its 227 script
 #   compiler builds the mods, and the app takes the list of data files (names and sizes) and its icon from it. Nothing else of it is used.
@@ -25,7 +25,7 @@ if [[ $do_fetch == 1 ]]; then
 fi
 if [[ $want_desktop == 1 ]]; then
   step "desktop zips and AppImages (materials generator included)"
-  plats=(windows-x86 windows-x64 linux-x86 linux-x64 linux-arm64)
+  plats=(windows-x64 linux-x86 linux-x64 linux-arm64)
   [[ -n "$ms" ]] || { echo "no --accept-microsoft-license: the Windows zips are left out" >&2; plats=(linux-x86 linux-x64 linux-arm64); }
   scripts/package-desktop.sh "$tag" "${plats[@]}"
 fi

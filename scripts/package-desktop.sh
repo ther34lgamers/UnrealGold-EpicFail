@@ -152,15 +152,20 @@ winlauncher() {   # <windows-x86|windows-x64> <out exe>
   local xw="${XWIN_DIR:-$repo/build/tools/xwin-splat}" gen="$work/launcher-gen" def=""
   [[ $1 == windows-x64 ]] && def="/DUGOLD_X64"
   command -v clang-cl >/dev/null || export PATH="$repo/build/tools/clang-cl-bin:$PATH"
-  rm -rf "$gen"; mkdir -p "$gen"; python3 -I "$repo/packaging/setup/gen-manifest-h.py" "$repo/packaging/setup/oldunreal.manifest" "$gen/ou-manifest.h"
+  rm -rf "$gen"; mkdir -p "$gen"; python3 -I "$repo/packaging/setup/gen-manifest-h.py" "$repo/packaging/setup/oldunreal.manifest" "$gen/ou-manifest.h" 227k-windows
+  # what the program is, its icon and "no administrator rights" (llvm-rc: the llvm package, as llvm-dlltool)
+  local rc; rc="$(command -v llvm-rc || ls /usr/lib/llvm-*/bin/llvm-rc 2>/dev/null | sort -V | tail -1)"
+  [[ -n "$rc" ]] || { echo "no llvm-rc (package llvm)" >&2; exit 2; }
+  python3 -I "$repo/packaging/setup/gen-win-rc.py" "$gen" "$tag" "Unreal Gold" "Unreal Gold.exe" "$repo/packaging/appimage/unreal.png"
+  ( cd "$gen" && "$rc" /no-preprocess /fo launcher.res launcher.rc )
   local inc=(/imsvc "$xw/crt/include" /imsvc "$xw/sdk/include/ucrt" /imsvc "$xw/sdk/include/um" /imsvc "$xw/sdk/include/shared") o s
   for o in launcher ousetup; do
     s="$GAME_FOLDER/src/desktop/windows/launcher.c"; [[ $o == ousetup ]] && s="$repo/packaging/setup/ousetup.c"
     clang-cl --target=i686-pc-windows-msvc /c /TC /O1 /MT /W3 /DWIN32 $def /D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH "/DPORT_ID=L\"$tag $commit\"" \
       /I"$repo/packaging/setup" /I"$gen" "${inc[@]}" "/Fo$gen/$o.obj" "$s" 2>&1 | grep -E "error" || true
   done
-  "$repo/build/tools/lld/lld-link" /nologo /machine:x86 /subsystem:windows "/out:$2" /libpath:"$xw/crt/lib/x86" /libpath:"$xw/sdk/lib/ucrt/x86" \
-    /libpath:"$xw/sdk/lib/um/x86" "$gen/launcher.obj" "$gen/ousetup.obj" user32.lib kernel32.lib gdi32.lib shell32.lib ole32.lib comctl32.lib winhttp.lib bcrypt.lib
+  "$repo/build/tools/lld/lld-link" /nologo /machine:x86 /subsystem:windows /release /manifest:no "/out:$2" /libpath:"$xw/crt/lib/x86" /libpath:"$xw/sdk/lib/ucrt/x86" \
+    /libpath:"$xw/sdk/lib/um/x86" "$gen/launcher.obj" "$gen/ousetup.obj" "$gen/launcher.res" user32.lib kernel32.lib gdi32.lib shell32.lib ole32.lib comctl32.lib winhttp.lib bcrypt.lib
   rm -rf "$gen"
 }
 commit="$(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo unknown)"; [[ -z "$(git -C "$repo" status --porcelain 2>/dev/null)" ]] || commit+="+changes"

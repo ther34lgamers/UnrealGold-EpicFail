@@ -32,7 +32,7 @@ scripts/build-release.sh v0.1.22 --code 33 --game-dir "<your Unreal Gold folder>
 
 The packages land in:
 
-* `build/release/UnrealGold-<tag>-{windows-x86,windows-x64,linux-x86,linux-x64,linux-arm64}.zip` and the three `.AppImage`s
+* `build/release/UnrealGold-<tag>-{windows-x64,linux-x86,linux-x64,linux-arm64}.zip` and the three `.AppImage`s (`scripts/package-desktop.sh <tag> windows-x86` still makes a 32-bit Windows zip; releases leave it out)
 * `build/release/UnrealGold-<tag>-android-arm64-x86_64.apk`
 * `build/release/UGoldMaterials-Tools-<version>-windows.zip`
 * `build/macos/unreal/release/<tag>/UnrealGold-<tag>-macos.dmg` (with `--macos`)
