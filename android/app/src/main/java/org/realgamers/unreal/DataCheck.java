@@ -6,7 +6,8 @@ import android.os.Environment;
 import java.io.*;
 import java.util.*;
 
-/** Checks the player's data folder against assets/expected-data.txt (relative path and size of every file in a complete Unreal Gold 227k install). */
+/** Checks the player's data folder against assets/expected-data.txt (relative path and size of every file of Unreal Gold's Maps, Textures,
+ *  Sounds and Music that OldUnreal's patch does not bring itself). */
 public final class DataCheck {
     public int expected, present, wrongSize;
     public final List<String> missing = new ArrayList<>(), sizeDiffers = new ArrayList<>();
@@ -43,7 +44,7 @@ public final class DataCheck {
         if (!dataRootExists) return "Data folder does not exist.";
         if (!accessOk) return "The app needs \"All files access\" to read this folder.";
         StringBuilder b = new StringBuilder(present + " of " + expected + " expected files present");
-        if (wrongSize > 0) b.append(", ").append(wrongSize).append(" with a different size (different patch level?)");
+        if (wrongSize > 0) b.append(", ").append(wrongSize).append(" with a different size (another edition?)");
         if (!missing.isEmpty()) { b.append(". Missing ").append(missing.size()).append(", e.g. "); for (int i = 0; i < Math.min(5, missing.size()); i++) b.append(i > 0 ? ", " : "").append(missing.get(i)); }
         return b.toString();
     }

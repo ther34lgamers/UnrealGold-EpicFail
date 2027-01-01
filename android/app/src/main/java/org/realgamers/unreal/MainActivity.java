@@ -12,14 +12,17 @@ import android.widget.*;
 import java.io.File;
 
 /**
- * The launcher. Normally it starts the game at once. The setup screen (the folder holding the player's Unreal Gold with 227k, "All files
- * access", the data check, Play) comes up instead, like the stock games' first-run and
+ * The launcher. Normally it starts the game at once. The setup screen (the folder holding the player's Unreal Gold, "All files
+ * access", the data check, the download of OldUnreal's 227k patch, Play) comes up instead, like the stock games' first-run and
  * post-crash screens, when:
  *   - this is the first start (setup never completed with Play),
+ *   - the engine is not set up: the app carries none of OldUnreal's files and downloads the patch once (EngineSetup), also after an
+ *     update from a version that carried the engine,
  *   - the last session crashed, or the app recorded a device problem (LaunchState),
  *   - the app cannot read the data folder (missing folder, "All files access" not granted),
  *   - files are missing from the data folder and the player has not started the game with this data state before,
- *   - or it was asked for: the "Setup" shortcut (long-press on the icon), or adb extras: --ez setup true, --es data <path>, --ez check true, --ez start true.
+ *   - or it was asked for: the "Setup" shortcut (long-press on the icon), or adb extras: --ez setup true, --es data <path>, --ez check true, --ez start true,
+ *     --ez download true (downloads the patch without the question: the extra is the yes).
  * Play starts the renderer saved last (GPU at first); the setup screen also offers the software renderer (SoftDrv) and the GPU renderer
  * explicitly (adb: --es renderer soft|gpu), and the dedicated server's console ("Dedicated server...": ServerSettingsActivity, profiles;
  * it starts EngineActivity in server mode. adb: am start -n org.realgamers.unreal/.EngineActivity --es mode server [--es profile <name>]).
@@ -32,7 +35,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         LaunchState.installCrashHandler(this);
         Intent in = getIntent();
-        final boolean asked = in.getBooleanExtra("setup", false) || "true".equals(in.getStringExtra("setup")) || in.hasExtra("data") || in.hasExtra("check") || in.hasExtra("start");
+        final boolean asked = in.getBooleanExtra("setup", false) || "true".equals(in.getStringExtra("setup")) || in.hasExtra("data") || in.hasExtra("check") || in.hasExtra("start") || in.hasExtra("download");
         if (asked) { showSetup(null, null); return; }
         new Thread(() -> {                                                        // the data check reads ~2000 file sizes: off the UI thread
             final String[] why = reasonForSetup();
@@ -44,7 +47,8 @@ public class MainActivity extends Activity {
     String[] reasonForSetup() {
         String problem = LaunchState.pendingProblem(this);
         if (problem != null) { int nl = problem.indexOf("\n\n"); return new String[] { nl < 0 ? problem.trim() : problem.substring(0, nl), nl < 0 ? "" : problem.substring(nl + 2) }; }
-        if (!LaunchState.setupDone(this)) return new String[] { "Welcome! Set the folder that holds your copy of Unreal Gold (with OldUnreal's 227k patch), then press Play.", null };
+        if (!LaunchState.setupDone(this)) return new String[] { "Welcome! Set the folder that holds your copy of Unreal Gold, then press Play. The first Play downloads " + EngineSetup.WHAT + " (about " + EngineSetup.megabytes(this) + " MB, once).", null };
+        if (!EngineSetup.installed(this)) return new String[] { "The engine is not set up yet: this version downloads " + EngineSetup.WHAT + " (about " + EngineSetup.megabytes(this) + " MB, once). Press Play.", null };
         File root = GameLayout.dataRoot(this);
         DataCheck r = DataCheck.run(this, root);
         if (!r.dataRootExists) return new String[] { "The game data folder " + root + " was not found.", null };
@@ -60,6 +64,10 @@ public class MainActivity extends Activity {
     /** Starts the game (renderer gpu | soft, or null: the one saved last, which the game's menu can change) and leaves the launcher:
      *  quitting the game closes the app. */
     void play(boolean fromSetup, String renderer) {
+        if (!EngineSetup.installed(this)) {                                      // the engine first; then this Play again
+            if (status == null) { showSetup("The engine is not set up yet.", null); return; }
+            final String r = renderer; askEngine(() -> play(true, r)); return;
+        }
         if (fromSetup) {
             File root = new File(path.getText().toString().trim()); GameLayout.setDataRoot(this, root.getPath());
             DataCheck r = DataCheck.run(this, root); LaunchState.accepted(this, dataState(root, r));
@@ -78,11 +86,14 @@ public class MainActivity extends Activity {
         if (reason != null) {
             TextView r = new TextView(this); r.setText(reason); r.setTextSize(16); r.setTextColor(0xFFFFD83A); r.setPadding(0, 12, 0, 12); root.addView(r);
         }
-        TextView help = new TextView(this); help.setText("Copy your own Unreal Gold folder with OldUnreal's 227k patch applied (System, Maps, Textures, Sounds, Music; SystemLocalized and Help if you have them) to the device and set its location. The app brings the 227k engine for Android."); root.addView(help);
+        TextView help = new TextView(this); help.setText("Copy your own Unreal Gold's Maps, Music, Sounds and Textures folders (CD, GOG or Steam) to the device and set their location. The folder is only read. The engine is " + EngineSetup.WHAT + ": only OldUnreal distributes it, so the app downloads it from OldUnreal's GitHub page once (about " + EngineSetup.megabytes(this) + " MB) and checks it."); root.addView(help);
         path = new EditText(this); path.setSingleLine(true); path.setText(GameLayout.dataRoot(this).getPath()); root.addView(path);
         root.addView(button("Choose folder...", v -> browse())); // the folders of the device's storage
         root.addView(button("Grant \"All files access\"", v -> grantAccess()));
         root.addView(button("Save location and check data", v -> check()));
+        engineButton = button("", v -> { if (EngineSetup.running) EngineSetup.cancel = true; else askEngine(null); }); root.addView(engineButton);
+        engineBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); engineBar.setMax(100); root.addView(engineBar);
+        engineText = new TextView(this); root.addView(engineText);
         root.addView(button("Reset settings to defaults", v -> resetDefaults()));
         menuButton = button("", v -> toggleMenuStyle()); updateMenuButton(); root.addView(menuButton);   // Mod > Menu Style, without starting the game
         root.addView(button("Play", v -> play(true, null)));
@@ -95,9 +106,60 @@ public class MainActivity extends Activity {
         if (details != null && !details.trim().isEmpty()) status.setText(details.trim() + "\n\n");
         Intent in = getIntent();                                                  // headless driving over adb: --es data <path> --ez check true --ez start true
         if (in.getStringExtra("data") != null) { path.setText(in.getStringExtra("data")); GameLayout.setDataRoot(this, in.getStringExtra("data")); }
-        if (in.getBooleanExtra("start", false)) play(true, null);
+        updateEngine();
+        if (EngineSetup.running) watchEngine();                                   // (the screen was rebuilt while the download runs)
+        if (in.getBooleanExtra("download", false) && !EngineSetup.installed(this)) { afterEngine = in.getBooleanExtra("start", false) ? () -> play(true, null) : null; EngineSetup.start(this); watchEngine(); check(); }
+        else if (in.getBooleanExtra("start", false)) play(true, null);
         else check();                                                             // show the data folder's state right away
     }
+
+    // ---- the engine: OldUnreal's patch, downloaded and unpacked on the device (EngineSetup) ----
+
+    Button engineButton; ProgressBar engineBar; TextView engineText;
+    Runnable afterEngine;                                                         // what to do once it is set up (the Play that asked)
+    final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** Says what is downloaded, from where and under whose terms; Download starts it. then: run when it is set up (or null). */
+    void askEngine(Runnable then) {
+        if (EngineSetup.running) { afterEngine = then; return; }
+        if (EngineSetup.installed(this)) { if (then != null) then.run(); return; }
+        TextView t = new TextView(this); t.setPadding(48, 24, 48, 0); t.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
+        t.setText("The game runs on " + EngineSetup.WHAT + ". Only OldUnreal distributes it, so the app has none of it and sets it up now:\n\n"
+            + "  - downloads it from github.com/OldUnreal (about " + EngineSetup.megabytes(this) + " MB; checked against its published checksum)\n"
+            + "  - unpacks the engine for this device and 227's newer game files into the app's storage (about 250 MB)\n"
+            + "  - deletes the download\n\nYour game folder is only read. The patch is OldUnreal's, under OldUnreal's license:\n" + EngineSetup.LICENSE_URL);
+        new android.app.AlertDialog.Builder(this).setTitle("Download " + EngineSetup.WHAT + "?").setView(t)
+            .setPositiveButton("Accept and download", (d, w) -> { afterEngine = then; EngineSetup.start(this); watchEngine(); })
+            .setNegativeButton("Cancel", null).show();
+    }
+
+    void updateEngine() {
+        if (engineButton == null) return;
+        boolean run = EngineSetup.running, have = !run && EngineSetup.installed(this);
+        engineButton.setText(run ? "Cancel the download" : have ? "Engine: " + EngineSetup.WHAT + " is set up" : "Download " + EngineSetup.WHAT + " (about " + EngineSetup.megabytes(this) + " MB)");
+        engineButton.setEnabled(run || !have);
+        engineBar.setVisibility(run ? View.VISIBLE : View.GONE); engineBar.setProgress(EngineSetup.percent);
+        String e = EngineSetup.error;
+        engineText.setText(run ? EngineSetup.step + (EngineSetup.detail.isEmpty() ? "" : " (" + EngineSetup.detail + ")") : e != null && !have ? e : "");
+        engineText.setVisibility(engineText.getText().length() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Follows a running setup on the screen (kept on meanwhile); when it is done, the Play that asked for it goes on. */
+    void watchEngine() {
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        ui.removeCallbacksAndMessages(null);
+        ui.post(new Runnable() { @Override public void run() {
+            if (isFinishing() || isDestroyed()) return;
+            updateEngine();
+            if (EngineSetup.running) { ui.postDelayed(this, 250); return; }
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            Runnable then = afterEngine; afterEngine = null;
+            if (EngineSetup.installed(MainActivity.this)) { say("engine: " + EngineSetup.WHAT + " is set up."); check(); if (then != null) then.run(); }
+            else say("engine: " + EngineSetup.error);
+        } });
+    }
+
+    @Override protected void onDestroy() { ui.removeCallbacksAndMessages(null); super.onDestroy(); }
 
     /** The next Play starts with the game's settings (video, audio, controls, the gamepad, the menus) as a fresh install has them:
      *  227's DefaultLinux.ini and DefUser.ini again, with the app's own settings on top (EngineActivity, reset_ini). Saved games,
@@ -139,6 +201,7 @@ public class MainActivity extends Activity {
 
     /** Opens the dedicated server's console (ServerSettingsActivity); the launcher stays below it. */
     void startServer() {
+        if (!EngineSetup.installed(this)) { askEngine(this::startServer); return; }
         String p = path.getText().toString().trim(); GameLayout.setDataRoot(this, p);
         startActivity(new Intent(this, ServerSettingsActivity.class));
     }
@@ -154,9 +217,9 @@ public class MainActivity extends Activity {
 
     void browse() {
         if (!hasAccess()) { browseWhenBack = true; say("Browsing needs \"All files access\": grant it, then the folders come up."); grantAccess(); return; }
-        new FolderBrowser(this, "holding System, Maps, Textures and Sounds (your Unreal Gold with the 227k patch).", f -> hasDir(f, "System") && hasDir(f, "Maps"), folder -> {
-            File up = folder.getParentFile();                                 // a System folder chosen: use the folder holding it
-            if (folder.getName().equalsIgnoreCase("System") && up != null && !hasDir(folder, "System")) folder = up;
+        new FolderBrowser(this, "holding Maps, Music, Sounds and Textures (your Unreal Gold).", f -> hasDir(f, "Maps") && hasDir(f, "Sounds"), folder -> {
+            File up = folder.getParentFile();                                 // a Maps or System folder chosen: use the folder holding it
+            if ((folder.getName().equalsIgnoreCase("System") || folder.getName().equalsIgnoreCase("Maps")) && up != null && !hasDir(folder, "Maps")) folder = up;
             path.setText(folder.getAbsolutePath());
             check();                                                          // saves the location and shows what is in it
         }).show(new File(path.getText().toString().trim()));
@@ -184,7 +247,8 @@ public class MainActivity extends Activity {
             say(r.summary());
             for (int i = 0; i < Math.min(15, r.missing.size()); i++) say("  missing: " + r.missing.get(i));
             for (int i = 0; i < Math.min(5, r.sizeDiffers.size()); i++) say("  size differs: " + r.sizeDiffers.get(i));
-            say(r.required() ? (r.wrongSize > 0 ? "READY, but some files differ from 227k (is the 227k patch applied?)." : "READY: all expected files are present.") : "NOT READY.");
+            say(r.required() ? (r.wrongSize > 0 ? "READY, but some files differ from the Unreal Gold this was made with (another edition?)." : "READY: all expected game files are present.") : "NOT READY.");
+            say(EngineSetup.installed(this) ? "engine: " + EngineSetup.WHAT + " is set up." : EngineSetup.running ? "engine: being set up." : "engine: not set up yet; Play downloads " + EngineSetup.WHAT + ".");
         }).start();
     }
 }

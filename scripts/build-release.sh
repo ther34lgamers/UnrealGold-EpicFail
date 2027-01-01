@@ -7,6 +7,8 @@
 # --game-dir: your Unreal Gold install with OldUnreal's 227 patch for Linux (default ~/Games/UnrealGold, or UNREAL_DIR): its 227 script
 #   compiler builds the mods, and the app takes the list of data files (names and sizes) and its icon from it. Nothing else of it is used.
 # --code: the Android version code (required with --android). Without --accept-microsoft-license the Windows zips are left out.
+# The app carries none of OldUnreal's files (it downloads the patch on the device); the build reads the patch only to find the libraries
+# the engine needs, and scripts/android-release.sh checks the APK against it.
 # The first run downloads about 2 GB (the engine patches, sysroots, the Microsoft C runtime and SDK, the Android SDK and NDK).
 set -euo pipefail
 GAME_FOLDER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

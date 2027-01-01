@@ -27,7 +27,7 @@ android {
     // the glibc loader, libraries and engine modules ship as lib*.so files, extracted to the (executable) native library folder, never stripped
     packaging { jniLibs { useLegacyPackaging = true; keepDebugSymbols += setOf("**/*.so") } }
     buildTypes {
-        debug { isMinifyEnabled = false; applicationIdSuffix = ".test" }   // installs beside the player's app, with its own settings
+        debug { isMinifyEnabled = false; applicationIdSuffix = project.findProperty("ueDebugSuffix") as String? ?: ".test" }   // installs beside the player's app, with its own settings (-PueDebugSuffix=.x: beside another debug app too)
         release { isMinifyEnabled = false; signingConfig = signingConfigs.findByName("release") }
     }
     // src/unreal-res: the launcher icon, made from the player's install by tools/android_payload.py (game artwork: never committed)

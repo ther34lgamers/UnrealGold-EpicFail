@@ -11,8 +11,8 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Runs Unreal 227 (OldUnreal 227k, glibc ARM64 build) inside the app: lays out the engine's folder tree (GameLayout) and starts the engine
- * through the bundled glibc loader with the preloaded shim (android/shim/ue227exe.c). GameActivity extends this with the
+ * Runs Unreal 227 (OldUnreal 227k, glibc ARM64 build, downloaded at the first start: EngineSetup) inside the app: lays out the engine's
+ * folder tree (GameLayout) and starts the engine through the bundled glibc loader with the preloaded shim (android/shim/ue227exe.c). GameActivity extends this with the
  * screen and the input; on its own this activity only shows the engine log. Output is logged to logcat, tag UESRV.
  * Started with --es mode server (the server console, ServerSettingsActivity) it runs a dedicated server instead: 227's ucc-bin-arm64
  * "server <url>" with an ini of its own (files/config/UnrealServer.ini, rebuilt from 227's template and the profile at every start),
@@ -134,6 +134,9 @@ public class EngineActivity extends Activity {
         if (DataCheck.needsAllFilesAccess(this, data)) {
             LaunchState.problem(this, "The app needs \"All files access\" to read the game data in " + data + ".", ""); toSetup(); return;
         }
+        if (!EngineSetup.installed(this)) {                                // (an update from an app that carried the engine, or cleared storage)
+            LaunchState.problem(this, "The engine is not set up yet: the app downloads " + EngineSetup.WHAT + " once.", ""); toSetup(); return;
+        }
         for (String n : GameLayout.prepare(this, data)) log(n);
         if ("server".equals(getIntent().getStringExtra("mode"))) { runServer(); return; }
         File nat = new File(getApplicationInfo().nativeLibraryDir), files = getFilesDir();
@@ -142,8 +145,8 @@ public class EngineActivity extends Activity {
         File exe = new File(sys, GameLayout.exe(this, "unreal-bin")), sysIni = systemIni(this), uIni = userIni(this);
         configDir(this).mkdirs();
         boolean reset = getIntent().getBooleanExtra("reset_ini", false), fresh = reset || !sysIni.exists();
-        if (fresh) GameLayout.copy(getAssets().open("engine/DefaultLinux.ini"), sysIni);
-        if (reset || !uIni.exists()) { GameLayout.copy(getAssets().open("engine/DefUser.ini"), uIni); padBindings(uIni); }
+        if (fresh) GameLayout.copy(new FileInputStream(EngineSetup.template(this, "DefaultLinux.ini")), sysIni);
+        if (reset || !uIni.exists()) { GameLayout.copy(new FileInputStream(EngineSetup.template(this, "DefUser.ini")), uIni); padBindings(uIni); }
         else upgradeStickBindings(uIni);
         applyMenuStyle(uIni);
         IniFile ini = IniFile.load(sysIni);
@@ -223,9 +226,9 @@ public class EngineActivity extends Activity {
         File exe = new File(sys, GameLayout.exe(this, "ucc-bin")), ini = new File(configDir(this), "UnrealServer.ini"), uIni = new File(configDir(this), "UnrealServerUser.ini");
         ServerProfile prof = new ServerProfile(); String pn = getIntent().getStringExtra("profile");
         if (pn != null) try { prof = ServerProfile.load(this, pn); } catch (Exception e) { log("cannot load server profile \"" + pn + "\" (" + e + "): using the default settings"); }
-        GameLayout.copy(getAssets().open("engine/DefaultLinux.ini"), ini);                    // the server's ini = 227's template + the profile
+        GameLayout.copy(new FileInputStream(EngineSetup.template(this, "DefaultLinux.ini")), ini);                    // the server's ini = 227's template + the profile
         IniFile si = IniFile.load(ini); for (String n : prof.apply(si)) log(n); si.save(ini);
-        if (getIntent().getBooleanExtra("reset_ini", false) || !uIni.exists()) GameLayout.copy(getAssets().open("engine/DefUser.ini"), uIni);
+        if (getIntent().getBooleanExtra("reset_ini", false) || !uIni.exists()) GameLayout.copy(new FileInputStream(EngineSetup.template(this, "DefUser.ini")), uIni);
         String map = getIntent().getStringExtra("map"); if (map == null || map.trim().isEmpty()) map = prof.url();
         String port = String.valueOf(prof.port);
         List<String> cmd = new ArrayList<>(Arrays.asList(new File(nat, "libld_so.so").getPath(), "--preload", new File(nat, "libue227exe.so").getPath(),

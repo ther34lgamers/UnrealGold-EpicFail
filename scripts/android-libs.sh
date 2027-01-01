@@ -6,7 +6,8 @@
 #   libnabgpu.so                               NabGpuDrv's GLES 3 executor, built here with -DNABGPU_RING_DEFAULT=0 into build/unreal/gpuexec
 #                                              (per-draw vertex uploads: the ring cost Unreal 2-18% on the tablet; docs/RENDERERS.md)
 #   scripts/android-libs.sh       -> android/app/src/main/jniLibs/arm64-v8a/   (git-ignored; ANDROID_ABI=x86_64 -> jniLibs/x86_64/)
-# Then tools/android_payload.py stages the engine. Needs an arm64 glibc sysroot (SYSROOT; default build/sysroot-arm64,
+# Then tools/android_payload.py stages our render devices and the sysroot libraries the engine needs (the engine itself is not in the
+# app: it downloads OldUnreal's patch on the device). Needs an arm64 glibc sysroot (SYSROOT; default build/sysroot-arm64,
 # else NAB-RePumped's), clang, build/tools/lld and the Android NDK (ANDROID_NDK; default: the newest under ANDROID_HOME's ndk folder). libatomic.so.1 (227's OpenAL needs it; the sysroot lacks it) comes from Ubuntu's
 # libatomic1 package, fetched once into build/unreal/android-deps and checked against its SHA-256.
 set -euo pipefail

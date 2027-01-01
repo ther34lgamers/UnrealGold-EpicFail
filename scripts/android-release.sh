@@ -5,7 +5,8 @@
 #    ~/.config/unreal227-android/release.jks + release.pass, or UE_RELEASE_KEYSTORE / UE_RELEASE_PASSFILE). Every published APK must
 #    carry the same signature and a growing version code (default 1), or Android refuses the update.
 # Uses the payload staged in android (scripts/android-libs.sh, then tools/android_payload.py) and
-# checks it: every packaged library identical to the staged one, the app's fixed libraries present, the release key, not debuggable.
+# checks it: every packaged library identical to the staged one, the app's fixed libraries present, no file of OldUnreal's (the app
+# downloads the engine on the device), the release key, not debuggable.
 set -euo pipefail
 GAME_FOLDER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo="$GAME_FOLDER"; [[ "$(basename "$(dirname "$GAME_FOLDER")")" == games && -f "$GAME_FOLDER/../../tools/uepkg.py" ]] && repo="$(cd "$GAME_FOLDER/../.." && pwd)"   # shared part (the root in the flat release repo)
@@ -16,6 +17,7 @@ bt="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
 key="${UE_RELEASE_KEYSTORE:-$HOME/.config/unreal227-android/release.jks}"
 [[ "${APK_DEBUG:-0}" == 1 ]] || [[ -f "$key" ]] || "$repo/scripts/android-newkey.sh" "$key" unreal227 "CN=Unreal 227 for Android"     # a clean machine has none: make one (it says what that means)
 jnir="$GAME_FOLDER/android/app/src/main/jniLibs"; jni="$jnir/arm64-v8a"
+[[ -f "$GAME_FOLDER/android/app/src/main/assets/oldunreal.txt" ]] || { echo "no pinned engine download (assets/oldunreal.txt): run tools/android_payload.py" >&2; exit 1; }
 [[ -f "$GAME_FOLDER/android/app/src/main/assets/ue-payload.txt" ]] || { echo "no staged payload: scripts/android-libs.sh, then tools/android_payload.py" >&2; exit 1; }
 for need in libld_so.so libc_so_6.so libm_so_6.so libue227exe.so libnabgpu.so libaxopengl.so; do [[ -f "$jni/$need" ]] || { echo "missing $need (scripts/android-libs.sh)" >&2; exit 1; }; done
 # every library the payload manifest names must be staged: android-libs.sh empties the folder, so running it after android_payload.py
@@ -46,6 +48,9 @@ for f in "$jnir"/*/lib*.so; do
 done
 [[ $bad == 0 ]] || { echo "$bad of $n libraries differ in $apk" >&2; exit 1; }
 "$repo/scripts/check-no-build-paths.sh" "$apk"
+# none of OldUnreal's files: the app downloads the patch on the device (EngineSetup.java). The check needs the archives in third_party
+# (they are there: android_payload.py read the engine's dependencies from them)
+ouc="$(mktemp -d)"; unzip -q "$apk" -d "$ouc"; OU_CHECK_STRICT=1 "$repo/scripts/check-no-oldunreal.sh" "$ouc" || { rm -rf "$ouc"; echo "$apk carries OldUnreal files" >&2; exit 1; }; rm -rf "$ouc"
 # (output captured first: with pipefail, "tool | grep -q" fails when grep stops reading and the tool gets SIGPIPE)
 certs="$(JAVA_HOME="$jdk" "$bt/apksigner" verify --print-certs "$apk" 2>/dev/null)"
 [[ "${APK_DEBUG:-0}" == 1 ]] || grep -q "Signer #1 certificate DN: CN=Unreal 227 for Android" <<< "$certs" || { echo "$apk is not signed with the release key" >&2; exit 1; }

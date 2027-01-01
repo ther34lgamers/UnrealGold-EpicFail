@@ -48,7 +48,7 @@ The first start downloads OldUnreal's 227k_15 patch for macOS (about 153 MB), bu
 
 ### Android
 
-Android 10 or newer on 64-bit ARM, or an Intel or AMD Chromebook; OpenGL ES 3 for the GPU renderers. Install the APK, copy the original's `System`, `Maps`, `Textures`, `Sounds` and `Music` folders (and `SystemLocalized` and `Help`, if yours has them) to the device (by default `/sdcard/UnrealGold`), start the app and point it at the folder (**Choose folder...**; it asks for "All files access" so it can read it). The engine comes with the app.
+Android 10 or newer on 64-bit ARM, or an Intel or AMD Chromebook; OpenGL ES 3 for the GPU renderers. Install the APK, copy the original's `Maps`, `Music`, `Sounds` and `Textures` folders to the device (by default `/sdcard/UnrealGold`), start the app and point it at the folder (**Choose folder...**; it asks for "All files access" so it can read it). The first **Play** downloads OldUnreal's 227k_15 patch (about 125 MB) on the device, checks it and unpacks it into the app's own storage (about 250 MB), as the desktop packages do; it continues where it stopped if the connection drops. Your folder is only read, apart from `Save`, where the saved games go. A folder that already has the 227k patch applied works as before.
 
 ### RecompLauncher
 

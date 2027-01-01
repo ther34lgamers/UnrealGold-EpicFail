@@ -196,10 +196,14 @@ public class ServerSettingsActivity extends Activity {
         }).show();
     }
 
-    /** Maps in the data folder (Maps and Maps/UPak: Return to Na Pali), to add to the list. */
+    /** Maps of the game (Maps and Maps/UPak: Return to Na Pali), to add to the list. */
     void pickMaps() {
         List<String> found = new ArrayList<>(); File root = GameLayout.dataRoot(this);
-        for (String d : new String[]{"Maps", "Maps/UPak"}) { File[] fs = new File(root, d).listFiles((x, n) -> n.toLowerCase().endsWith(".unr")); if (fs != null) for (File f : fs) found.add(ServerProfile.mapName(f.getName())); }
+        for (File r : new File[]{root, EngineSetup.dir(this)})                       // the player's maps and the ones OldUnreal's patch brings
+            for (String d : new String[]{"Maps", "Maps/UPak"}) {
+                File[] fs = new File(r, d).listFiles((x, n) -> n.toLowerCase().endsWith(".unr"));
+                if (fs != null) for (File f : fs) { String m = ServerProfile.mapName(f.getName()); boolean have = false; for (String h : found) if (h.equalsIgnoreCase(m)) have = true; if (!have) found.add(m); }
+            }
         if (found.isEmpty()) { say("no maps found in " + new File(root, "Maps")); return; }
         java.util.Collections.sort(found, String.CASE_INSENSITIVE_ORDER);
         String[] items = found.toArray(new String[0]); boolean[] on = new boolean[items.length];
