@@ -128,9 +128,11 @@ public class MainActivity extends Activity {
             + "  - downloads it from github.com/OldUnreal (about " + EngineSetup.megabytes(this) + " MB; checked against its published checksum)\n"
             + "  - unpacks the engine for this device and 227's newer game files into the app's storage (about 250 MB)\n"
             + "  - deletes the download\n\nYour game folder is only read. The patch is OldUnreal's, under OldUnreal's license:\n" + EngineSetup.LICENSE_URL);
-        new android.app.AlertDialog.Builder(this).setTitle("Download " + EngineSetup.WHAT + "?").setView(t)
+        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this).setTitle("Download " + EngineSetup.WHAT + "?").setView(t)
             .setPositiveButton("Accept and download", (d, w) -> { afterEngine = then; EngineSetup.start(this); watchEngine(); })
             .setNegativeButton("Cancel", null).show();
+        // a remote or a pad (Android TV): the focus would start on the text's links, three presses away from the buttons
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).requestFocus();
     }
 
     void updateEngine() {
