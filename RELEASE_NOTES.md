@@ -3,7 +3,7 @@
 - **Android: the engine is downloaded on the device.** The app no longer carries OldUnreal's 227k engine, which only OldUnreal may distribute. Like the Windows, Linux and macOS versions, the first Play downloads OldUnreal's 227k_15 patch from OldUnreal's GitHub page (about 125 MB), checks it against the pinned SHA-256 and unpacks it into the app's own storage. It asks first, shows its progress, and continues where it stopped if the connection drops. The APK shrinks from about 30 MB to about 7 MB.
 - **Android: a retail folder is enough.** Copy only Maps, Music, Sounds and Textures: 227's newer files come with the download and replace the retail ones inside the app, as OldUnreal's installer does. Your folder is only read, apart from `Save`. A folder with the 227k patch already applied works as before.
 - **Android: after the update** the setup screen comes up once and asks for the download. Settings and saved games stay.
-- **Windows, Linux and macOS** are as in v0.2.1: this release has the APK only, so use the downloads of v0.2.1.
+- **Windows, Linux and macOS:** new packages with this version number. The game itself is as in v0.2.1.
 
 ## Requirements
 
@@ -26,19 +26,19 @@ This is a separate copy: it doesn't take over settings or saved games from a gam
 
 ### Windows
 
-1. Download the Windows zip of v0.2.1.
+1. Download the Windows zip of this release.
 2. Extract it anywhere and start `Unreal Gold.exe`.
 3. Follow the steps in the window; it needs an internet connection once. Later starts go straight into the game. The zip's `README.txt` has the details.
 
 ### Linux
 
-1. Download the zip or the AppImage of v0.2.1 for your CPU.
+1. Download the zip or the AppImage for your CPU.
 2. Extract the zip (or make the AppImage executable) and start it.
 3. Follow the steps in the window (or the terminal); it needs an internet connection once. The AppImage without FUSE: `--appimage-extract-and-run`. The zip's `README.txt` has the details.
 
 ### macOS
 
-1. Download the disk image of v0.2.1 (`UnrealGold-v0.2.1-macos.dmg`), open it and drag "Unreal Gold" to Applications (or anywhere).
+1. Download the disk image (`UnrealGold-v0.2.2-macos.dmg`), open it and drag "Unreal Gold" to Applications (or anywhere).
 2. The first time, macOS says it cannot check the app for malicious software (it is not signed by a registered Apple developer): open System Settings > Privacy & Security, scroll to the message about "Unreal Gold" and click "Open Anyway".
 3. At the first start the app sets the game's engine up, once, in a window that shows each step: it needs an internet connection.
 4. Then it asks for your Unreal Gold folder (Maps, Music, Sounds and Textures; CD, GOG or Steam, copied from a PC), unless that folder is beside the app, named "UnrealGold". The folder is only read. The materials generator is not in the Mac app: make the normal maps with UGoldMaterials-Tools of the Linux or Windows download and copy the NabNrm files into `~/Library/Application Support/UGold/System`.
