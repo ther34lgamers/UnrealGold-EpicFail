@@ -55,7 +55,7 @@ public class ServerSettingsActivity extends Activity {
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS); col.addView(e); return e;
     }
     CheckBox check(String label) { CheckBox c = new CheckBox(this); c.setText(label); col.addView(c); return c; }
-    Button button(ViewGroup parent, String t, View.OnClickListener l) { Button b = new Button(this); b.setText(t); b.setAllCaps(false); b.setOnClickListener(l); parent.addView(b); return b; }
+    Button button(ViewGroup parent, String t, View.OnClickListener l) { Button b = new Button(this); b.setText(t); b.setAllCaps(false); b.setOnClickListener(l); MainActivity.showFocus(b); parent.addView(b); return b; }
     int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
     void build() {

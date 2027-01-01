@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
         engineText = new TextView(this); root.addView(engineText);
         root.addView(button("Reset settings to defaults", v -> resetDefaults()));
         menuButton = button("", v -> toggleMenuStyle()); updateMenuButton(); root.addView(menuButton);   // Mod > Menu Style, without starting the game
-        root.addView(button("Play", v -> play(true, null)));
+        Button playButton = button("Play", v -> play(true, null)); root.addView(playButton);
         root.addView(button("Play (software renderer)", v -> play(true, "soft")));
         root.addView(button("Play (GPU renderer)", v -> play(true, "gpu")));
         // a dedicated server on this device: its console (profiles, maps, mutators, mods, settings), then its own screen with the log
@@ -104,6 +104,7 @@ public class MainActivity extends Activity {
         status = new TextView(this); status.setTextSize(12); status.setTypeface(android.graphics.Typeface.MONOSPACE); status.setTextIsSelectable(true); root.addView(status);
         ScrollView sv = new ScrollView(this); sv.addView(root); setContentView(sv);   // one scrolling page: the details stay reachable on small screens
         if (details != null && !details.trim().isEmpty()) status.setText(details.trim() + "\n\n");
+        playButton.requestFocus();                                                // a remote or a pad starts on Play (touch: no effect)
         Intent in = getIntent();                                                  // headless driving over adb: --es data <path> --ez check true --ez start true
         if (in.getStringExtra("data") != null) { path.setText(in.getStringExtra("data")); GameLayout.setDataRoot(this, in.getStringExtra("data")); }
         updateEngine();
@@ -227,7 +228,19 @@ public class MainActivity extends Activity {
         }).show(new File(path.getText().toString().trim()));
     }
 
-    Button button(String t, View.OnClickListener l) { Button b = new Button(this); b.setText(t); b.setOnClickListener(l); return b; }
+    Button button(String t, View.OnClickListener l) { Button b = new Button(this); b.setText(t); b.setOnClickListener(l); showFocus(b); return b; }
+
+    /** Shows where the focus is when the app is used with a remote or a pad: Android TV's theme draws a focused button like the
+     *  others. The focused one gets the setup screen's yellow and dark text. Touch leaves no focus on a button, so nothing changes there. */
+    static void showFocus(final Button b) {
+        final android.content.res.ColorStateList text = b.getTextColors();
+        b.setOnFocusChangeListener((v, has) -> {
+            android.graphics.drawable.Drawable bg = b.getBackground(); if (bg == null) return;
+            bg = bg.mutate();                                                     // (a colour filter: taking a tint away again left the button white)
+            if (has) bg.setColorFilter(0xFFFFD83A, android.graphics.PorterDuff.Mode.SRC_ATOP); else bg.clearColorFilter();
+            b.setTextColor(has ? android.content.res.ColorStateList.valueOf(0xFF000000) : text);
+        });
+    }
     void say(String s) { Log.i(TAG, s); runOnUiThread(() -> status.append(s + "\n")); }
 
     @Override protected void onResume() { super.onResume(); if (status != null && accessAsked) { accessAsked = false; check(); if (browseWhenBack && hasAccess()) { browseWhenBack = false; browse(); } } }   // back from the permission screen
